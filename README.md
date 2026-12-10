@@ -1,14 +1,26 @@
 # Neon Kart Arena 🏁
 
-Een originele 3D-kartgame die rechtstreeks in de browser draait. Dit project is zelfstandig ontwikkeld voor deze repository en gebruikt geen Smash Karts-code, modellen of andere gamebestanden.
+Een originele browser-kartgame met 3D-circuits, vier voertuigen, boost-pickups en online multiplayer. De game is eigen projectcode en gebruikt geen Smash Karts-code of game-assets.
 
 ## Spelen
 
-De game wordt gepubliceerd via GitHub Pages:
-
 **https://yassir030.github.io/100-rekenen/**
 
-Open de link op een laptop of telefoon. Er zijn geen accounts nodig.
+Open de site op desktop of mobiel. Kies vóór de race een circuit en kart.
+
+### Circuits
+
+- 🌲 **Pine Valley** — groene heuvels en dennenbossen.
+- 🌵 **Dusty Dunes** — warme woestijn met cactussen en rotsen.
+- ❄️ **Frostbite Ridge** — besneeuwde sparren en ijsblauwe omgeving.
+- 🌆 **Neon Downtown** — nachtelijke skyline en neonverlichting.
+
+### Garage
+
+- **Comet** — gebalanceerde allrounder.
+- **Speedster** — hoogste topsnelheid.
+- **Rally** — sterke besturing en grip.
+- **Monster** — grote wielen en krachtige acceleratie.
 
 ### Besturing
 
@@ -17,39 +29,34 @@ Open de link op een laptop of telefoon. Er zijn geen accounts nodig.
 | Gas geven | W / ↑ | ▲ |
 | Remmen / achteruit | S / ↓ | — |
 | Links / rechts | A-D / ← → | ◀ ▶ |
-| Boost | Shift / spatie | BOOST |
+| Boost gebruiken | Shift / spatie | BOOST |
+
+Verzamel de gouden boost-orbs op het circuit om je boostvoorraad aan te vullen. Je start met drie boosts.
 
 ## Multiplayer
 
 1. Eén speler kiest **Kamer maken**.
 2. Deel de kamercode met maximaal drie vrienden.
-3. De andere spelers vullen die code in bij **Kamer joinen**.
-4. De host start de race zodra iedereen klaar is.
+3. Andere spelers kiezen hun kart en vullen de code in bij **Kamer joinen**.
+4. De host start de race. De gekozen baan wordt voor iedereen geladen.
 
-Multiplayer gebruikt PeerJS voor de verbinding en WebRTC voor peer-to-peer spelgegevens. De standaard PeerJS Cloud-dienst verzorgt de signalering; de gamegegevens worden daarna rechtstreeks tussen browsers uitgewisseld. Een verbinding kan mislukken door netwerkbeperkingen, NAT-instellingen, browserbeleid of tijdelijke beschikbaarheid van de dienst. Er is geen matchmaking of account-/moderatiesysteem.
+Multiplayer gebruikt PeerJS voor signalering en WebRTC voor peer-to-peer spelgegevens. Netwerkbeleid, NAT, browserinstellingen of de beschikbaarheid van signaleringsservers kunnen een verbinding verhinderen. Er is geen matchmaking- of moderatiesysteem.
 
-## Hosting via GitHub Pages
+## Hosting
 
-De workflow in `.github/workflows/deploy.yml` publiceert de site automatisch na een push naar `main`.
+De workflow in `.github/workflows/deploy.yml` publiceert na een push naar `main`.
 
-Eenmalige instelling:
-1. Open **Settings → Pages** in deze repository.
-2. Kies bij **Build and deployment → Source** voor **GitHub Actions**.
-3. De volgende push naar `main` start de deployment.
+Eenmalig instellen via **Settings → Pages → Build and deployment → Source → GitHub Actions**.
 
 ## Techniek
 
-- Eén statische `index.html`; geen buildstap, npm-installatie of backend nodig.
-- Three.js via jsDelivr voor de 3D-scène.
-- PeerJS via unpkg voor multiplayer-signaling.
-- GitHub Actions + GitHub Pages voor hosting.
+- Statische `index.html`, zonder buildstap of backend.
+- Three.js via jsDelivr voor 3D-rendering.
+- PeerJS via unpkg voor multiplayer.
+- GitHub Actions en GitHub Pages voor hosting.
 
-De libraries worden vanaf externe CDN's geladen. Daardoor is een internetverbinding nodig en kan de game niet volledig offline starten.
-
-## Over bereikbaarheid
-
-De pagina is publiek via GitHub Pages. Een school-, werk- of ander netwerk kan GitHub Pages, externe CDN's of peer-to-peer verbindingen alsnog blokkeren. Dit project omzeilt geen netwerkfilters en kan daarom niet garanderen dat het op ieder netwerk beschikbaar is.
+Externe CDN's zijn nodig; volledig offline spelen wordt niet ondersteund. Een school- of werknetwerk kan GitHub Pages of externe multiplayerverbindingen blokkeren. Deze game omzeilt geen netwerkfilters.
 
 ## Licentie
 
-De eigen projectcode is beschikbaar onder de MIT-licentie. Externe libraries blijven onder hun eigen licenties vallen.
+Eigen projectcode onder MIT. Externe libraries blijven onder hun eigen licenties vallen.
