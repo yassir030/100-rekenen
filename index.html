@@ -258,7 +258,7 @@ function removePlayer(id){
 }
 function randomSpawn(p){
  let x=0,z=0;
- for(let i=0;i<30;i++){const a=Math.random()*Math.PI*2,r=12+Math.random()*22,x1=Math.cos(a)*r,z1=Math.sin(a)*r;if(!colliders.some(c=>Math.hypot(x1-c.x,z1-c.z)<(c.r||3)+2)){x=x1;z=z1;break;}}
+ for(let i=0;i<30;i++){const a=Math.random()*Math.PI*2,r=12+Math.random()*22,x1=Math.cos(a)*r,z1=Math.sin(a)*r;if(!colliders.some(c=>c.shape==="box"?(Math.abs(x1-c.x)<c.halfX+2&&Math.abs(z1-c.z)<c.halfZ+2):Math.hypot(x1-c.x,z1-c.z)<(c.r||3)+2)){x=x1;z=z1;break;}}
  p.x=x;p.z=z;p.yaw=Math.random()*Math.PI*2;p.speed=0;p.vy=0;p.hp=p.maxHp;p.alive=true;p.weapon=null;p.ammo=0;p.shieldUntil=0;p.boostUntil=performance.now()+800;p.respawnAt=0;
  const mesh=meshes.get(p.id);if(mesh){mesh.visible=true;mesh.position.set(x,0,z);}
 }
@@ -368,8 +368,17 @@ function collide(p,dt){
  if(p.x>margin){p.x=margin;p.speed*=-.35;}if(p.x< -margin){p.x=-margin;p.speed*=-.35;}
  if(p.z>margin){p.z=margin;p.speed*=-.35;}if(p.z< -margin){p.z=-margin;p.speed*=-.35;}
  colliders.forEach(c=>{
-  const dx=p.x-c.x,dz=p.z-c.z,dist=Math.hypot(dx,dz),min=(c.r||3)+.95;
-  if(dist<min&&p.y<=(c.yMax||8)){const a=dist||.001;p.x=c.x+dx/a*min;p.z=c.z+dz/a*min;p.speed*=.65;p.yaw+=Math.sign(p.speed||1)*.12;}
+  const dx=p.x-c.x,dz=p.z-c.z;
+  if(c.shape==="box"){
+   const ox=c.halfX+.95-Math.abs(dx),oz=c.halfZ+.95-Math.abs(dz);
+   if(ox>0&&oz>0&&p.y<=(c.yMax||8)){
+    if(ox<oz)p.x=c.x+Math.sign(dx||1)*(c.halfX+.95);else p.z=c.z+Math.sign(dz||1)*(c.halfZ+.95);
+    p.speed*=.62;p.yaw+=Math.sign(p.speed||1)*.1;
+   }
+  }else{
+   const dist=Math.hypot(dx,dz),min=(c.r||3)+.95;
+   if(dist<min&&p.y<=(c.yMax||8)){const a=dist||.001;p.x=c.x+dx/a*min;p.z=c.z+dz/a*min;p.speed*=.65;p.yaw+=Math.sign(p.speed||1)*.12;}
+  }
  });
 }
 function aiUpdate(p,dt,now){
@@ -413,7 +422,7 @@ function updateMovement(p,dt,now){
  if(boosting)p.speed=Math.min(car.max+8,p.speed+8*dt);
  if(!forward&&!reverse)p.speed*=Math.pow(.985,dt*60);
  // Bounce upward when the kart drives across a ramp.
- ramps.forEach(r=>{const d=Math.hypot(p.x-r.x,p.z-r.z);if(d<1.6&&p.y<.45&&p.rampLock<now){p.vy=9;p.rampLock=now+1700;}});
+ ramps.forEach(r=>{const d=Math.hypot(p.x-r.x,p.z-r.z);if(d<1.6&&p.y<.45&&(!p.rampLock||p.rampLock<now)){p.vy=9;p.rampLock=now+1700;}});
  p.vy-=24*dt;p.y=Math.max(0,(p.y||0)+p.vy*dt);if(p.y===0)p.vy=0;
  collide(p,dt);collectBoxes(p,now);
  if((keys.has("Space")||touch.fire)&&now>p.fireAt)useWeapon(p);
@@ -516,11 +525,11 @@ function hostMessage(data,conn){
 }
 function guestMessage(data){
  if(!data||typeof data!=="object")return;
- if(data.type==="welcome"){localId=data.id;arenaId=data.arenaId||arenaId;buildArena(arenaId);(data.players||[]).forEach(p=>{if(p.id!==localId)addPlayer(p.id,p.name,p.car,false);});addPlayer(localId,localName,carId,false);$("roomBox").style.display="block";$("roomCode").textContent="Joined room";$("startOnline").classList.add("hidden");$("roomPlayers").textContent="Verbonden met host. Wacht tot de host start."; }
+ if(data.type==="welcome"){localId=data.id;arenaId=data.arenaId||arenaId;buildArena(arenaId);(data.players||[]).forEach(p=>{if(p.id!==localId)addPlayer(p.id,p.name,p.car,!!p.bot);});addPlayer(localId,localName,carId,false);$("roomBox").style.display="block";$("roomCode").textContent="Joined room";$("startOnline").classList.add("hidden");$("roomPlayers").textContent="Verbonden met host. Wacht tot de host start."; }
  else if(data.type==="roster"){(data.players||[]).forEach(p=>{if(!players.has(p.id))addPlayer(p.id,p.name,p.car,false);});}
- else if(data.type==="start"){if(data.arenaId)buildArena(data.arenaId);if(data.players)(data.players).forEach(p=>{if(!players.has(p.id))addPlayer(p.id,p.name,p.car,false);});resetBattle();}
+ else if(data.type==="start"){if(data.arenaId)buildArena(data.arenaId);if(data.players)(data.players).forEach(p=>{if(!players.has(p.id))addPlayer(p.id,p.name,p.car,!!p.bot);});resetBattle();}
  else if(data.type==="snapshot")applySnapshot(data);
- else if(data.type==="fire"){spawnProjectile(data.owner,data.weapon);}
+ else if(data.type==="fire"){if(data.owner!==localId)spawnProjectile(data.owner,data.weapon);}
  else if(data.type==="kill"){const p=players.get(data.attacker);if(p)p.kills++;updateLeaderboard();}
  else if(data.type==="respawn"){const p=players.get(data.id);if(p){p.x=data.x;p.z=data.z;p.alive=true;p.hp=p.maxHp;p.respawnAt=0;const m=meshes.get(p.id);if(m)m.visible=true;}}
  else if(data.type==="box"){const b=itemBoxes[data.index];const p=players.get(data.by);if(b){b.active=false;b.mesh.visible=false;b.respawn=performance.now()+5000;}if(p){p.weapon=data.weapon;p.ammo=data.ammo;}}
@@ -539,9 +548,8 @@ $("toggleJoin").addEventListener("click",()=>$("joinArea").classList.toggle("hid
 $("joinButton").addEventListener("click",joinRoom);
 $("startOnline").addEventListener("click",()=>{
  if(role!=="host")return;
- sendAll({type:"start",arenaId,players:Array.from(players.values()).map(p=>({id:p.id,name:p.name,car:p.car}))});
- // Only bots are hosted by the room owner.
  for(let i=1;i<=6;i++)addPlayer("bot"+i,["Nova","Rex","Mika","Dash","Luna","Bolt"][i-1],["speedster","monster","rally","comet","speedster","monster"][i-1],true);
+ sendAll({type:"start",arenaId,players:Array.from(players.values()).map(p=>({id:p.id,name:p.name,car:p.car,bot:p.bot}))});
  resetBattle();updateLeaderboard();
 });
 $("playAgain").addEventListener("click",()=>{if(role==="solo")beginSolo();else{if(role==="host"){sendAll({type:"start",arenaId,players:Array.from(players.values()).map(p=>({id:p.id,name:p.name,car:p.car}))});resetBattle();}else $("status").textContent="Vraag de host om een rematch te starten."; }});
@@ -562,7 +570,7 @@ function animate(now){
   if(now<netStartAt){$("countdown").textContent=String(Math.max(1,Math.ceil((netStartAt-now)/1000)));}
   else{$("countdown").textContent="";
    timeLeft=Math.max(0,timeLeft-dt);
-   players.forEach(p=>{if(p.alive){if(p.id===localId||p.bot)updateMovement(p,dt,now);else if(role==="solo"){}syncPlayer(p);}});
+   players.forEach(p=>{if(p.alive){if(p.id===localId||(p.bot&&(role==="solo"||role==="host")))updateMovement(p,dt,now);syncPlayer(p);}});
    updateProjectiles(dt,now);respawnPlayers(now);updateWorld(dt,now);followCamera(dt,now);updateNet(dt,now);
    if(now%500<dt*1000){updateLeaderboard();updateHUD();}
    if(timeLeft<=0)endMatch();
