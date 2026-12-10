@@ -1,80 +1,80 @@
-# Neon Kart Arena — Battle Mode 🏎️💥
+# Neon Kart Arena — Free-for-All 🏎️
 
-Een originele 3D free-for-all kart-battlegame voor in de browser. Geen rondjes, geen finishlijnen: overleef drie minuten, pak mystery boxes en scoor knockouts in de arena.
+An original browser-based 3D kart arena. This is an arena brawl, not a lap racer: drive around a closed arena, collect floating mystery boxes, use arcade power-ups and try to top the three-minute leaderboard.
 
 **Play:** https://yassir030.github.io/100-rekenen/
 
-## Battle arenas
+## Arena selection
 
-- 🏚️ **Ruined Citadel** — oude stenen muren, ruïnes, schuilplekken en schansen.
-- 🏝️ **Palm Brawl Bay** — tropisch eiland met rotsen, palmbomen en ramps.
-- 🌆 **Neon Grid** — neonstad met torens, brug en futuristische lichtaccenten.
-- ❄️ **Frost Yard** — besneeuwde arena met ijsrotsen en springhellingen.
+- 🏚️ **Ruined Citadel** — stone ruins, cover and ramps.
+- 🏝️ **Palm Brawl Bay** — tropical island, rocks and palm trees.
+- 🌆 **Neon Grid** — neon skyline, platforms, bridges and ramps.
+- ❄️ **Frost Yard** — ice rocks, snowy trees and jump ramps.
 
 ## Garage
 
-- ⚡ **Comet** — allrounder.
-- 🏎️ **Speedster** — snelle lichte kart.
-- 🛞 **Rally** — meer grip en health.
-- 🚙 **Monster** — grote wielen, extra armor en sterke acceleratie.
+- ⚡ **Comet** — balanced kart.
+- 🏎️ **Speedster** — fast and agile.
+- 🛞 **Rally** — responsive steering.
+- 🚙 **Monster** — larger body and wheels.
 
-De karts zijn opgebouwd uit eigen Three.js-geometry: bodywork, cockpit, helm, bestuurder, spoilers, bumpers, uitlaten, koplampen en draaiende wielen.
+The vehicles are procedurally modelled with Three.js geometry: chassis, cockpit, helmeted driver, spoilers, bumpers, exhausts, lights and rotating wheels.
 
 ## Battle mode
 
-- Free-for-all deathmatch van **3 minuten**.
-- Solo battle met **6 AI-tegenstanders** die rondrijden, mystery boxes zoeken, wapens verzamelen en op elkaar schieten.
-- **100 HP**-basisgezondheid; bij 0 HP volgt een cartoony explosie en respawn na **3 seconden**.
-- Knockouts tellen mee voor je kills en het leaderboard.
-- Zwevende mystery boxes respawnen na **5 seconden**.
-- Healthbars boven de karts en een third-person chase camera met screen shake.
+- Free-for-all match lasting **3 minutes**.
+- Solo mode with **six AI opponents** that drive around and seek mystery boxes.
+- Each kart has **100 HP** with a health bar above it.
+- A knockout triggers a cartoon burst and a respawn after **3 seconds**.
+- Mystery boxes respawn after **5 seconds**.
+- Third-person chase camera, ramps, arena collisions and impact screen shake.
 
-### Power-ups
+### Arcade power-ups
 
-| Power-up | In-game effect |
+Mystery boxes award one random non-weapon power-up:
+
+| Power-up | Effect |
 |---|---|
-| 🚀 Homing Rocket | Stuurt naar een tegenstander en geeft een explosieve hit. |
-| 🔫 Machine Gun | Snelvuur met zichtbare projectielen. |
-| 💣 Spiky Mine | Laat een mijn achter die bij een andere kart ontploft. |
-| ⭐ Star Shield | Tijdelijk schild, extra snelheid en wat herstel. |
-| 🟢 Lobber Grenade | Stuiterende granaat met area-effect. |
-
-Alle effecten zijn cartoony en niet-realistisch.
+| ⚡ Turbo Dash | Temporary speed boost. |
+| 🫧 Bubble Guard | Temporary protective shield and a little HP recovery. |
+| 🔆 Bounce Pulse | Pushes nearby karts away. |
+| 🟢 Slime Slick | Leaves a slippery patch on the arena floor. |
+| 🧲 Pickup Magnet | Temporarily pulls nearby mystery boxes closer. |
 
 ## Controls
 
-| Actie | Laptop/PC | Mobiel |
+| Action | Laptop/PC | Phone/tablet |
 |---|---|---|
-| Gas | W / ↑ | ▲ |
-| Achteruit/rem | S / ↓ | — |
-| Sturen | A-D / ← → | ◀ ▶ |
-| Power-up gebruiken | Spatie | FIRE |
+| Accelerate | W / ↑ | ▲ |
+| Reverse | S / ↓ | — |
+| Steer | A-D / ← → | ◀ ▶ |
+| Use power-up | Space | POWER |
 | Boost | Shift | ⚡ |
 
 ## Multiplayer
 
-1. Kies een arena en kart.
-2. De host klikt **Online Room** en deelt de roomcode.
-3. Vrienden joinen met de code.
-4. De host start de battle; de room-host simuleert de AI-tegenstanders.
+1. Choose an arena and kart.
+2. The host clicks **Online Room** and shares the room code.
+3. Friends join with that code.
+4. The host starts the battle.
 
-Multiplayer gebruikt PeerJS/WebRTC peer-to-peer verbindingen. De huidige implementatie is een experimentele browser-multiplayerbasis; synchronisatie, NAT/firewall-compatibiliteit en meerdere gelijktijdige spelers moeten nog uitgebreid in echte browsers worden getest. Er is geen matchmaking of account-/moderatiesysteem.
+Online play uses PeerJS/WebRTC. The current browser multiplayer is an experimental peer-to-peer implementation and needs real multi-browser testing; NAT, firewall, browser policy and signaling availability can prevent connections. There is no matchmaking or account/moderation system.
 
-## Hosting
+## Hosting and deployment
 
-GitHub Actions publiceert na pushes naar `main`.
+GitHub Actions deploys the static site to GitHub Pages after pushes to `main`.
 
-GitHub Pages gebruikt **Settings → Pages → Build and deployment → Source → GitHub Actions**.
+GitHub Pages source must be set to **Settings → Pages → Build and deployment → GitHub Actions**. The deployment workflow checks the embedded JavaScript syntax with Node before publishing.
 
-## Tech
+## Technology
 
-- Single-file `index.html`, zonder buildstap of backend.
+- Static `index.html`; no build step or backend required.
 - Three.js via jsDelivr.
-- PeerJS via unpkg voor online kamers.
-- Procedurale 3D arena's, karts, pickups, projectielen en effecten.
+- PeerJS via unpkg for online rooms.
+- Procedural 3D arena geometry, vehicles, collectibles and effects.
 
-Externe CDN's zijn nodig; volledig offline spelen wordt niet ondersteund. GitHub Pages of peer-to-peer verkeer kan op bepaalde school-/werknetwerken worden geblokkeerd. Deze game omzeilt geen netwerkfilters.
+An internet connection is required to load external libraries. GitHub Pages or peer-to-peer traffic may be blocked on some school/work networks; this project does not bypass network restrictions.
 
-## Originaliteit en rechten
+## Originality
 
-Dit is een originele arena-kartgame met eigen code, procedurale voertuigen en eigen arena-indelingen. Het is geen 1-op-1 kopie van Smash Karts en gebruikt geen Smash Karts-code, merkidentiteit, originele modellen, kaarten of andere beschermde game-assets. Three.js en PeerJS blijven onder hun eigen licenties vallen.
+This is an original kart-arena project with custom procedural code, models and map layouts. It is not a 1:1 Smash Karts clone and does not use Smash Karts source code, branding, maps or protected game assets. External libraries retain their own licenses.
