@@ -37,7 +37,7 @@
 <div class="leaderboard hidden" id="leaderboard"><div class="leader-title">🏆 BATTLE LEADERBOARD</div><div id="leaderRows"></div></div>
 <div class="bottomHud hidden" id="bottomHud">
  <div class="hpPanel"><div class="hpTop"><span>❤️ ARMOR</span><span id="hpText">100 / 100</span></div><div class="hpTrack"><div class="hpFill" id="hpFill"></div></div></div>
- <div class="weaponBox"><div class="weaponIcon" id="weaponIcon">🎲</div><div><div class="weaponName" id="weaponName">Mystery Box</div><div class="weaponHint" id="weaponHint">Spatie / FIRE om te gebruiken</div></div><div class="weaponAmmo" id="weaponAmmo">—</div></div>
+ <div class="weaponBox"><div class="weaponIcon" id="weaponIcon">🎲</div><div><div class="weaponName" id="weaponName">Mystery Box</div><div class="weaponHint" id="weaponHint">Spatie / POWER om te gebruiken</div></div><div class="weaponAmmo" id="weaponAmmo">—</div></div>
 </div>
 <div class="countdown" id="countdown"></div>
 <div class="screen" id="menuScreen">
@@ -68,7 +68,7 @@
 </div>
 <div class="mobileControls" id="mobileControls">
  <div class="touchGroup"><button class="touch" data-key="left">◀</button><button class="touch" data-key="right">▶</button></div>
- <div class="touchGroup"><button class="touch boost" data-key="boost">⚡</button><button class="touch fire" data-key="fire">FIRE</button><button class="touch" data-key="gas">▲</button></div>
+ <div class="touchGroup"><button class="touch boost" data-key="boost">⚡</button><button class="touch fire" data-key="ability">POWER</button><button class="touch" data-key="gas">▲</button></div>
 </div>
 <div class="finish hidden" id="finish">
  <div class="eyebrow">BATTLE OVER</div><h2 id="finishTitle">🏆 WINNER!</h2><p id="finishText">Top van de arena.</p><div id="finalBoard" style="text-align:left;margin:12px 0"></div>
@@ -107,19 +107,19 @@ const CARS={
  rally:{name:"Rally",color:0xffc64a,max:22,accel:22,steer:3.45,hp:100,scale:1.03},
  monster:{name:"Monster",color:0x9b68f5,max:19,accel:26,steer:2.2,hp:100,scale:1.13}
 };
-const WEAPONS={
- rocket:{name:"Homing Rocket",icon:"🚀",ammo:5,hint:"Spatie / FIRE · volgt doelwit"},
- machine:{name:"Machine Gun",icon:"🔫",ammo:55,hint:"Spatie / FIRE · snelvuur"},
- mine:{name:"Spiky Mine",icon:"💣",ammo:3,hint:"Spatie / FIRE · laat achter je"},
- shield:{name:"Star Shield",icon:"⭐",ammo:1,hint:"Spatie / FIRE · tijdelijk schild"},
- grenade:{name:"Lobber Grenade",icon:"🟢",ammo:4,hint:"Spatie / FIRE · stuitert vooruit"}
+const ABILITIES={
+ dash:{name:"Turbo Dash",icon:"⚡",charges:2,hint:"Spatie / POWER · korte snelheidspuls"},
+ bubble:{name:"Bubble Guard",icon:"🫧",charges:1,hint:"Spatie / POWER · tijdelijk beschermschild"},
+ pulse:{name:"Bounce Pulse",icon:"🔆",charges:2,hint:"Spatie / POWER · duwt karts opzij"},
+ slick:{name:"Slime Slick",icon:"🟢",charges:2,hint:"Spatie / POWER · laat een glad spoor achter"},
+ magnet:{name:"Pickup Magnet",icon:"🧲",charges:1,hint:"Spatie / POWER · trekt mystery boxes aan"}
 };
 const world=new THREE.Group();scene.add(world);
 let arenaId="ruins",carId="comet",arenaData=ARENAS[arenaId];
-const colliders=[],ramps=[],itemBoxes=[],projectiles=[],mines=[],particles=[];
+const colliders=[],ramps=[],itemBoxes=[],slimePatches=[],particles[];
 const players=new Map(),meshes=new Map(),healthSprites=new Map(),connections=new Map();
-const keys=new Set(),touch={left:false,right:false,gas:false,brake:false,fire:false,boost:false};
-let gameRunning=false,localId="local",localName="Racer",timeLeft=180,lastTick=performance.now(),fireCooldown=0,cameraShake=0,lastSync=0;
+const keys=new Set(),touch={left:false,right:false,gas:false,brake:false,ability:false,boost:false};
+let gameRunning=false,localId="local",localName="Racer",timeLeft=180,lastTick=performance.now(),cameraShake=0,lastSync=0;
 let peer=null,role="solo",hostConnection=null,guestCount=0,netStartAt=0,roundEnded=false;
 const MAP_SIZE=52,HALF=MAP_SIZE/2;
 function clearGroup(g){while(g.children.length){const c=g.children.pop();c.parent=null;c.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});}}
@@ -241,8 +241,8 @@ function drawHealth(sprite,hp,name){
 }
 function addPlayer(id,name,carKey,bot=false){
  if(players.has(id))return players.get(id);
- const idx=players.size,angle=Math.random()*Math.PI*2,r=15+Math.random()*7;
- const p={id,name:name||"Racer",car:carKey||"comet",bot:!!bot,x:Math.cos(angle)*r,z:Math.sin(angle)*r,yaw:Math.atan2(-Math.cos(angle),Math.sin(angle)),speed:0,vy:0,hp:100,maxHp:100,kills:0,deaths:0,weapon:null,ammo:0,fireAt:0,shieldUntil:0,boostUntil:0,respawnAt:0,alive:true,aiTarget:null,stunUntil:0,score:0,netAt:0};
+ const angle=Math.random()*Math.PI*2,r=15+Math.random()*7;
+ const p={id,name:name||"Racer",car:carKey||"comet",bot:!!bot,x:Math.cos(angle)*r,z:Math.sin(angle)*r,yaw:Math.atan2(-Math.cos(angle),Math.sin(angle)),speed:0,vy:0,hp:100,maxHp:100,kills:0,deaths:0,ability:null,abilityCharges:0,abilityAt:0,shieldUntil:0,boostUntil:0,magnetUntil:0,respawnAt:0,alive:true,aiTarget:null,stunUntil:0,score:0,netAt:0};
  p.maxHp=100;p.hp=100;
  players.set(id,p);const mesh=createKart(p.car);mesh.position.set(p.x,0,p.z);scene.add(mesh);meshes.set(id,mesh);
  const hp=makeHealthSprite();mesh.add(hp);healthSprites.set(id,hp);drawHealth(hp,p.hp,p.name);
@@ -280,87 +280,81 @@ function nearestEnemy(owner,range=80){
  players.forEach(p=>{if(!p.alive||p.id===owner.id)return;const d=Math.hypot(p.x-owner.x,p.z-owner.z);if(d<dist){dist=d;best=p;}});
  return best;
 }
-function giveWeapon(p){
- const types=Object.keys(WEAPONS),key=types[Math.floor(Math.random()*types.length)];
- p.weapon=key;p.ammo=WEAPONS[key].ammo;
- if(p.id===localId)updateWeaponHud();
+function giveAbility(p){
+ const types=Object.keys(ABILITIES),key=types[Math.floor(Math.random()*types.length)];
+ p.ability=key;p.abilityCharges=ABILITIES[key].charges;
+ if(p.id===localId)updateAbilityHud();
 }
-function updateWeaponHud(){
- const p=players.get(localId);const key=p&&p.weapon;const w=key?WEAPONS[key]:null;
- $("weaponIcon").textContent=w?w.icon:"🎲";$("weaponName").textContent=w?w.name:"Mystery Box";
- $("weaponHint").textContent=w?w.hint:"Zoek een zwevende ?-box";$("weaponAmmo").textContent=w?String(p.ammo):"—";
+function updateAbilityHud(){
+ const p=players.get(localId),key=p&&p.ability,a=key?ABILITIES[key]:null;
+ $("weaponIcon").textContent=a?a.icon:"🎁";
+ $("weaponName").textContent=a?a.name:"Mystery Box";
+ $("weaponHint").textContent=a?a.hint:"Zoek een zwevende ?-box";
+ $("weaponAmmo").textContent=a?String(p.abilityCharges):"—";
 }
 function collectBoxes(p,now){
- itemBoxes.forEach(box=>{if(!box.active&&now>=box.respawn){box.active=true;box.mesh.visible=true;}
- if(!box.active)return;if(Math.hypot(p.x-box.x,p.z-box.z)<2.1){box.active=false;box.mesh.visible=false;box.respawn=now+5000;giveWeapon(p);spawnBurst(box.x,1.4,box.z,0x70e8ff,9);if(role==="host")sendAll({type:"box",index:itemBoxes.indexOf(box),by:p.id,weapon:p.weapon,ammo:p.ammo});}});
-}
-function spawnProjectile(owner,type){
- const p=players.get(owner);if(!p||!p.alive)return;
- const start=new THREE.Vector3(p.x+Math.sin(p.yaw)*1.5,1.15,p.z+Math.cos(p.yaw)*1.5);
- const dir=new THREE.Vector3(Math.sin(p.yaw),0,Math.cos(p.yaw)).normalize();
- if(type==="shield"){p.shieldUntil=performance.now()+6000;p.boostUntil=performance.now()+6000;p.hp=Math.min(p.maxHp,p.hp+15);const mesh=meshes.get(p.id);if(mesh){const bubble=new THREE.Mesh(new THREE.SphereGeometry(1.8,16,12),new THREE.MeshBasicMaterial({color:0x75eaff,transparent:true,opacity:.22,wireframe:true}));bubble.name="shieldBubble";mesh.add(bubble);}return;}
- if(type==="mine"){
-  const pos=new THREE.Vector3(p.x-dir.x*2,.25,p.z-dir.z*2);const mesh=new THREE.Group();const core=new THREE.Mesh(new THREE.DodecahedronGeometry(.55,0),mat(0x263345,.4,.3));mesh.add(core);
-  for(let i=0;i<8;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.14,.55,5),mat(0xc9d2dc));const a=i/8*Math.PI*2;spike.position.set(Math.cos(a)*.45,.12,Math.sin(a)*.45);spike.rotation.z=-Math.PI/2;spike.rotation.y=a;mesh.add(spike);}
-  mesh.position.copy(pos);world.add(mesh);mines.push({mesh,x:pos.x,z:pos.z,owner,lifetime:nowPlus(11000),armed:nowPlus(850)});return;
- }
- const specs={
-  rocket:{color:0xff634f,radius:.4,speed:22,damage:42,life:5},
-  machine:{color:0xffe78a,radius:.15,speed:40,damage:9,life:1.4},
-  grenade:{color:0x86ef8b,radius:.46,speed:18,damage:34,life:3.4}
- };
- const spec=specs[type];if(!spec)return;
- const geo=type==="rocket"?new THREE.ConeGeometry(.33,1.25,8):type==="grenade"?new THREE.SphereGeometry(.42,10,8):new THREE.SphereGeometry(.15,8,8);
- const material=new THREE.MeshStandardMaterial({color:spec.color,emissive:spec.color,emissiveIntensity:type==="machine"?.9:.35,metalness:.1,roughness:.35});
- const mesh=new THREE.Mesh(geo,material);mesh.castShadow=true;
- if(type==="rocket"){mesh.rotation.x=Math.PI/2;mesh.rotation.z=-p.yaw;const flame=new THREE.Mesh(new THREE.ConeGeometry(.2,.55,8),new THREE.MeshBasicMaterial({color:0xffb24f}));flame.position.z=.75;mesh.add(flame);}
- mesh.position.copy(start);world.add(mesh);
- projectiles.push({mesh,owner,type,velocity:dir.multiplyScalar(spec.speed),life:spec.life,damage:spec.damage,target:null,bounces:0});
-}
-function nowPlus(ms){return performance.now()+ms;}
-function useWeapon(p){
- if(!p||!p.alive||!p.weapon||p.ammo<=0||performance.now()<p.fireAt)return;
- const type=p.weapon;p.fireAt=performance.now()+(type==="machine"?120:500);
- if(type==="shield"){spawnProjectile(p.id,"shield");}
- else if(type==="mine"){spawnProjectile(p.id,"mine");}
- else if(type==="rocket"||type==="machine"||type==="grenade"){spawnProjectile(p.id,type);}
- if(type!=="machine")p.ammo--;
- else p.ammo=Math.max(0,p.ammo-1);
- if(p.ammo<=0){p.weapon=null;p.ammo=0;}
- if(p.id===localId)updateWeaponHud();
- if(role==="guest"&&hostConnection)send(hostConnection,{type:"fire",weapon:type});
- if(role==="host")sendAll({type:"fire",owner:p.id,weapon:type});
+ itemBoxes.forEach((box,index)=>{
+  if(!box.active&&now>=box.respawn){box.active=true;box.mesh.visible=true;}
+  if(!box.active)return;
+  if(Math.hypot(p.x-box.x,p.z-box.z)<2.1){
+   box.active=false;box.mesh.visible=false;box.respawn=now+5000;
+   giveAbility(p);spawnBurst(box.x,1.4,box.z,0x70e8ff,9);
+   if(role==="host")sendAll({type:"box",index:index,by:p.id,ability:p.ability,charges:p.abilityCharges});
+  }
+ });
 }
 function send(conn,data){try{if(conn&&conn.open)conn.send(data);}catch(e){console.warn("net send",e);}}
 function sendAll(data){connections.forEach(c=>send(c,data));}
-function explode(x,z,owner,radius,damageAmount,color=0xffa64b){
- spawnBurst(x,.8,z,color,25);
- players.forEach(p=>{if(!p.alive||p.id===owner)return;const d=Math.hypot(p.x-x,p.z-z);if(d<radius)damage(p,damageAmount*(1-d/radius*.35),owner);});
+function dropSlime(p){
+ const mesh=new THREE.Mesh(new THREE.TorusGeometry(1.5,.28,8,24),new THREE.MeshStandardMaterial({color:0x72e7a0,emissive:0x1e8e4a,emissiveIntensity:.3,transparent:true,opacity:.8}));
+ mesh.rotation.x=Math.PI/2;mesh.position.set(p.x-Math.sin(p.yaw)*1.6,.12,p.z-Math.cos(p.yaw)*1.6);world.add(mesh);
+ slimePatches.push({mesh,x:mesh.position.x,z:mesh.position.z,owner:p.id,life:8});
 }
-function updateProjectiles(dt,now){
- for(let i=projectiles.length-1;i>=0;i--){
-  const pr=projectiles[i];pr.life-=dt;let pos=pr.mesh.position;
-  if(pr.type==="rocket"){
-   const target=nearestEnemy(players.get(pr.owner)||{id:pr.owner,x:pos.x,z:pos.z},90);
-   if(target){const desired=new THREE.Vector3(target.x-pos.x,.2,target.z-pos.z).normalize();pr.velocity.lerp(desired.multiplyScalar(22),Math.min(1,dt*2.8));}
+function applyAbility(p,type){
+ if(!p||!p.alive)return;
+ const now=performance.now();
+ if(type==="dash"){p.boostUntil=now+3000;spawnBurst(p.x,.65,p.z,0x52e7ef,12);}
+ if(type==="bubble"){
+  p.shieldUntil=now+5500;p.hp=Math.min(p.maxHp,p.hp+10);
+  const mesh=meshes.get(p.id);
+  if(mesh&&!mesh.getObjectByName("shieldBubble")){
+   const bubble=new THREE.Mesh(new THREE.SphereGeometry(1.85,18,14),new THREE.MeshBasicMaterial({color:0x71eaff,transparent:true,opacity:.18,wireframe:true}));
+   bubble.name="shieldBubble";mesh.add(bubble);
   }
-  if(pr.type==="grenade"){pr.velocity.y-=17*dt;pos.addScaledVector(pr.velocity,dt);if(pos.y<.45){pos.y=.45;pr.velocity.y=Math.abs(pr.velocity.y)*.45;pr.velocity.x*=.78;pr.velocity.z*=.78;pr.bounces++;} }
-  else pos.addScaledVector(pr.velocity,dt);
-  if(pr.type!=="grenade")pos.y=1.1+Math.sin(now*.012)*.08;
-  if(pr.type==="rocket"){pr.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),pr.velocity.clone().normalize());}
-  let hit=null;players.forEach(p=>{if(p.alive&&p.id!==pr.owner&&Math.hypot(p.x-pos.x,p.z-pos.z)<(pr.type==="machine"?1.5:2.2))hit=p;});
-  let wall=Math.abs(pos.x)>HALF-2||Math.abs(pos.z)>HALF-2;
-  if(hit){damage(hit,pr.damage,pr.owner);if(pr.type!=="machine"){explode(pos.x,pos.z,pr.owner,pr.type==="rocket"?6:4,pr.type==="rocket"?12:8,pr.type==="rocket"?0xff754f:0x86ef8b);pr.life=0;}}
-  if(wall||pr.life<=0||(pr.type==="grenade"&&pr.bounces>3)){if(pr.type!=="machine"&&!hit)explode(pos.x,pos.z,pr.owner,pr.type==="rocket"?5:4,pr.type==="rocket"?18:15,pr.type==="rocket"?0xff754f:0x86ef8b);world.remove(pr.mesh);pr.mesh.geometry.dispose();pr.mesh.material.dispose();projectiles.splice(i,1);}
+  spawnBurst(p.x,1,p.z,0x79eaff,14);
  }
- for(let i=mines.length-1;i>=0;i--){
-  const mine=mines[i];mine.mesh.rotation.y+=dt*1.3;
-  let trigger=false;
-  if(now>mine.armed)players.forEach(p=>{if(p.alive&&p.id!==mine.owner&&Math.hypot(p.x-mine.x,p.z-mine.z)<2.3)trigger=true;});
-  if(trigger||now>mine.lifetime){explode(mine.x,mine.z,mine.owner,7,42,0xff9a4a);world.remove(mine.mesh);mines.splice(i,1);}
+ if(type==="pulse"){
+  players.forEach(q=>{
+   if(!q.alive||q.id===p.id)return;
+   const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);
+   if(d<11){const nx=dx/(d||1),nz=dz/(d||1);q.x+=nx*4;q.z+=nz*4;q.speed*=.45;q.stunUntil=now+650;}
+  });
+  spawnBurst(p.x,.8,p.z,0x80eaff,24);
+ }
+ if(type==="slick")dropSlime(p);
+ if(type==="magnet")p.magnetUntil=now+6500;
+}
+function useAbility(p,networked=true){
+ if(!p||!p.alive||!p.ability||p.abilityCharges<=0||performance.now()<p.abilityAt)return;
+ const type=p.ability;p.abilityAt=performance.now()+650;p.abilityCharges--;
+ applyAbility(p,type);
+ if(p.abilityCharges<=0){p.ability=null;p.abilityCharges=0;}
+ if(p.id===localId)updateAbilityHud();
+ if(networked&&role==="guest"&&hostConnection)send(hostConnection,{type:"ability",ability:type,remaining:p.abilityCharges,current:p.ability});
+ if(networked&&role==="host")sendAll({type:"ability",owner:p.id,ability:type,remaining:p.abilityCharges,current:p.ability});
+}
+function updateSlime(dt){
+ for(let i=slimePatches.length-1;i>=0;i--){
+  const patch=slimePatches[i];patch.life-=dt;patch.mesh.rotation.z+=dt*.15;
+  players.forEach(p=>{
+   if(p.alive&&p.id!==patch.owner&&Math.hypot(p.x-patch.x,p.z-patch.z)<2.2){
+    p.speed*=Math.pow(.68,dt);p.yaw+=Math.sin(performance.now()*.01)*dt*.55;
+   }
+  });
+  if(patch.life<=0){world.remove(patch.mesh);patch.mesh.geometry.dispose();patch.mesh.material.dispose();slimePatches.splice(i,1);}
  }
 }
-function collide(p,dt){
+function collide(p,dt){function collide(p,dt){
  const margin=HALF-2.7;
  if(p.x>margin){p.x=margin;p.speed*=-.35;}if(p.x< -margin){p.x=-margin;p.speed*=-.35;}
  if(p.z>margin){p.z=margin;p.speed*=-.35;}if(p.z< -margin){p.z=-margin;p.speed*=-.35;}
@@ -396,7 +390,7 @@ function aiUpdate(p,dt,now){
  if(!p.alive||now<p.stunUntil)return;
  let target=nearestEnemy(p,70);
  let box=null,boxDist=Infinity;
- if(!p.weapon||p.ammo<1){itemBoxes.forEach(b=>{if(b.active){const d=Math.hypot(p.x-b.x,p.z-b.z);if(d<boxDist){boxDist=d;box=b;}}});}
+ if(!p.ability||p.abilityCharges<1){itemBoxes.forEach(b=>{if(b.active){const d=Math.hypot(p.x-b.x,p.z-b.z);if(d<boxDist){boxDist=d;box=b;}}});}
  let aimTarget=target;
  let dest=box&&boxDist>7?new THREE.Vector3(box.x,0,box.z):target?new THREE.Vector3(target.x,0,target.z):new THREE.Vector3(Math.sin(now*.0003+p.x)*18,0,Math.cos(now*.0004+p.z)*18);
  const desired=Math.atan2(dest.x-p.x,dest.z-p.z);
@@ -409,10 +403,8 @@ function aiUpdate(p,dt,now){
  const dir=new THREE.Vector3(Math.sin(p.yaw),0,Math.cos(p.yaw));
  p.x+=dir.x*p.speed*dt;p.z+=dir.z*p.speed*dt;
  if(box&&boxDist<2.1)collectBoxes(p,now);
- if(target&&dist<38&&Math.abs(diff)<.32&&p.weapon&&now>p.fireAt){
-  if(Math.random()<.018+dt*.9)useWeapon(p);
- }
- if(Math.random()<dt*.0014&&p.weapon&&target)useWeapon(p);
+ if(target&&dist<16&&p.ability&&now>p.abilityAt&&Math.random()<dt*.8)useAbility(p);
+ if(Math.random()<dt*.0012&&p.ability&&target)useAbility(p);
  collide(p,dt);kartCollisions(p,performance.now());
 }
 function updateMovement(p,dt,now){
@@ -436,7 +428,7 @@ function updateMovement(p,dt,now){
  ramps.forEach(r=>{const d=Math.hypot(p.x-r.x,p.z-r.z);if(d<1.6&&p.y<.45&&(!p.rampLock||p.rampLock<now)){p.vy=9;p.rampLock=now+1700;}});
  p.vy-=24*dt;p.y=Math.max(0,(p.y||0)+p.vy*dt);if(p.y===0)p.vy=0;
  collide(p,dt);kartCollisions(p,now);collectBoxes(p,now);
- if((keys.has("Space")||touch.fire)&&now>p.fireAt)useWeapon(p);
+ if((keys.has("Space")||touch.ability)&&now>p.abilityAt)useAbility(p);
 }
 function syncPlayer(p){
  const mesh=meshes.get(p.id);if(!mesh)return;
@@ -478,24 +470,31 @@ function followCamera(dt,now){
  camera.lookAt(target);
 }
 function updateWorld(dt,now){
- itemBoxes.forEach(b=>{if(!b.active&&now>=b.respawn){b.active=true;b.mesh.visible=true;}if(b.active){b.mesh.rotation.y+=dt*1.4;b.mesh.rotation.x=Math.sin(now*.001+b.phase)*.12;b.mesh.position.y=1.8+Math.sin(now*.002+b.phase)*.23;}});
+ itemBoxes.forEach(b=>{
+  if(!b.active&&now>=b.respawn){b.active=true;b.mesh.visible=true;}
+  if(b.active){
+   players.forEach(p=>{if(p.alive&&p.magnetUntil>now){const d=Math.hypot(p.x-b.x,p.z-b.z);if(d<18){b.x+=(p.x-b.x)*dt*1.5;b.z+=(p.z-b.z)*dt*1.5;}}});
+   b.mesh.position.set(b.x,1.8+Math.sin(now*.002+b.phase)*.23,b.z);b.mesh.rotation.y+=dt*1.4;b.mesh.rotation.x=Math.sin(now*.001+b.phase)*.12;
+  }
+ });
+ updateSlime(dt);
  for(let i=particles.length-1;i>=0;i--){const a=particles[i];a.life-=dt;a.mesh.position.addScaledVector(a.v,dt);a.v.y-=12*dt;a.mesh.rotation.x+=dt*4;a.mesh.rotation.z+=dt*3;a.mesh.scale.multiplyScalar(.985);if(a.life<=0){world.remove(a.mesh);a.mesh.geometry.dispose();a.mesh.material.dispose();particles.splice(i,1);}}
 }
 function updateNet(dt,now){
- if(role==="guest"&&hostConnection&&now-lastSync>80){const p=players.get(localId);if(p)send(hostConnection,{type:"state",id:localId,x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,hp:p.hp,kills:p.kills,weapon:p.weapon,ammo:p.ammo,alive:p.alive});lastSync=now;}
- if(role==="host"&&now-lastSync>100){sendAll({type:"snapshot",players:Array.from(players.values()).map(p=>({id:p.id,name:p.name,car:p.car,x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,hp:p.hp,maxHp:p.maxHp,kills:p.kills,deaths:p.deaths,alive:p.alive,weapon:p.weapon,ammo:p.ammo,shieldUntil:p.shieldUntil,respawnAt:p.alive?0:Math.max(0,p.respawnAt-now)})),timeLeft:timeLeft});lastSync=now;}
+ if(role==="guest"&&hostConnection&&now-lastSync>80){const p=players.get(localId);if(p)send(hostConnection,{type:"state",id:localId,x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,hp:p.hp,kills:p.kills,ability:p.ability,abilityCharges:p.abilityCharges,alive:p.alive});lastSync=now;}
+ if(role==="host"&&now-lastSync>100){sendAll({type:"snapshot",players:Array.from(players.values()).map(p=>({id:p.id,name:p.name,car:p.car,x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,hp:p.hp,maxHp:p.maxHp,kills:p.kills,deaths:p.deaths,alive:p.alive,ability:p.ability,abilityCharges:p.abilityCharges,shieldUntil:p.shieldUntil,respawnAt:p.alive?0:Math.max(0,p.respawnAt-now)})),timeLeft:timeLeft});lastSync=now;}
 }
 function applySnapshot(data){
  if(!Array.isArray(data.players))return;
- data.players.forEach(s=>{let p=players.get(s.id);if(!p){p=addPlayer(s.id,s.name,s.car,false);}if(s.id!==localId){p.x=s.x;p.z=s.z;p.yaw=s.yaw;p.speed=s.speed;p.hp=s.hp;p.maxHp=s.maxHp;p.kills=s.kills;p.deaths=s.deaths;p.alive=s.alive;p.weapon=s.weapon;p.ammo=s.ammo;p.shieldUntil=s.shieldUntil;p.respawnAt=s.respawnAt?performance.now()+s.respawnAt:0;}});
+ data.players.forEach(s=>{let p=players.get(s.id);if(!p){p=addPlayer(s.id,s.name,s.car,false);}if(s.id!==localId){p.x=s.x;p.z=s.z;p.yaw=s.yaw;p.speed=s.speed;p.hp=s.hp;p.maxHp=s.maxHp;p.kills=s.kills;p.deaths=s.deaths;p.alive=s.alive;p.ability=s.ability;p.abilityCharges=s.abilityCharges;p.shieldUntil=s.shieldUntil;p.respawnAt=s.respawnAt?performance.now()+s.respawnAt:0;}});
  if(typeof data.timeLeft==="number")timeLeft=data.timeLeft;updateLeaderboard();
 }
 function resetBattle(){
- projectiles.forEach(o=>world.remove(o.mesh));projectiles.length=0;mines.forEach(o=>world.remove(o.mesh));mines.length=0;
- players.forEach((p,id)=>{p.kills=0;p.deaths=0;p.hp=p.maxHp;p.alive=true;p.weapon=null;p.ammo=0;randomSpawn(p);});
+ slimePatches.forEach(o=>world.remove(o.mesh));slimePatches.length=0;
+ players.forEach(p=>{p.kills=0;p.deaths=0;p.hp=p.maxHp;p.alive=true;p.ability=null;p.abilityCharges=0;p.shieldUntil=0;p.magnetUntil=0;randomSpawn(p);});
  timeLeft=180;roundEnded=false;gameRunning=true;netStartAt=performance.now()+2500;
  $("finish").classList.add("hidden");$("menuScreen").classList.add("hidden");$("hud").classList.remove("hidden");$("leaderboard").classList.remove("hidden");$("bottomHud").classList.remove("hidden");
- $("countdown").textContent="3";$("networkPill").textContent=role==="solo"?"● BOT BATTLE":"● ONLINE BATTLE";updateLeaderboard();updateHUD();updateWeaponHud();
+ $("countdown").textContent="3";$("networkPill").textContent=role==="solo"?"● BOT BATTLE":"● ONLINE BATTLE";updateLeaderboard();updateHUD();updateAbilityHud();
 }
 function beginSolo(){
  resetNetwork();localName=$("playerName").value.trim().slice(0,16)||"Racer";arenaId=$("menuScreen").querySelector(".mapCard.selected")?.dataset.map||arenaId;carId=$("menuScreen").querySelector(".carCard.selected")?.dataset.car||carId;buildArena(arenaId);
@@ -528,22 +527,35 @@ function hostMessage(data,conn){
  if(!data||typeof data!=="object")return;
  if(data.type==="join"){
   if(players.size>=8){send(conn,{type:"full"});return;}
-  const id="p"+(++guestCount);const p=addPlayer(id,String(data.name||"Racer").slice(0,16),data.car||"comet",false);connections.set(id,conn);if(!conn.metadata)conn.metadata={};conn.metadata.playerId=id;
-  send(conn,{type:"welcome",id,arenaId,players:Array.from(players.values()).map(q=>({id:q.id,name:q.name,car:q.car})),timeLeft});
-  sendAll({type:"roster",players:Array.from(players.values()).map(q=>({id:q.id,name:q.name,car:q.car}))});updateLeaderboard();
- }else if(data.type==="state"&&data.id){const p=players.get(data.id);if(!p||!connections.has(data.id))return;p.x=Number(data.x)||0;p.z=Number(data.z)||0;p.yaw=Number(data.yaw)||0;p.speed=Number(data.speed)||0;p.hp=Number(data.hp)||p.hp;p.kills=Number(data.kills)||0;p.weapon=data.weapon||null;p.ammo=Number(data.ammo)||0;p.alive=!!data.alive;}
- else if(data.type==="fire"&&data.weapon){const p=Array.from(players.values()).find(q=>connections.get(q.id)===conn);if(p){spawnProjectile(p.id,data.weapon);sendAll({type:"fire",owner:p.id,weapon:data.weapon});}}
+  const id="p"+(++guestCount);addPlayer(id,String(data.name||"Racer").slice(0,16),data.car||"comet",false);connections.set(id,conn);if(!conn.metadata)conn.metadata={};conn.metadata.playerId=id;
+  send(conn,{type:"welcome",id,arenaId,players:Array.from(players.values()).map(q=>({id:q.id,name:q.name,car:q.car,bot:q.bot})),timeLeft});
+  sendAll({type:"roster",players:Array.from(players.values()).map(q=>({id:q.id,name:q.name,car:q.car,bot:q.bot}))});updateLeaderboard();
+ }else if(data.type==="state"&&data.id){
+  const p=players.get(data.id);if(!p||!connections.has(data.id))return;
+  p.x=Number(data.x)||0;p.z=Number(data.z)||0;p.yaw=Number(data.yaw)||0;p.speed=Number(data.speed)||0;p.hp=Number(data.hp)||p.hp;p.kills=Number(data.kills)||0;p.ability=data.ability||null;p.abilityCharges=Number(data.abilityCharges)||0;p.alive=!!data.alive;
+ }else if(data.type==="ability"&&data.ability){
+  const p=Array.from(players.values()).find(q=>connections.get(q.id)===conn);
+  if(p){p.ability=data.current||null;p.abilityCharges=Number(data.remaining)||0;applyAbility(p,data.ability);sendAll({type:"ability",owner:p.id,ability:data.ability,current:p.ability,remaining:p.abilityCharges});}
+ }
 }
 function guestMessage(data){
  if(!data||typeof data!=="object")return;
- if(data.type==="welcome"){localId=data.id;arenaId=data.arenaId||arenaId;buildArena(arenaId);(data.players||[]).forEach(p=>{if(p.id!==localId)addPlayer(p.id,p.name,p.car,!!p.bot);});addPlayer(localId,localName,carId,false);$("roomBox").style.display="block";$("roomCode").textContent="Joined room";$("startOnline").classList.add("hidden");$("roomPlayers").textContent="Verbonden met host. Wacht tot de host start."; }
- else if(data.type==="roster"){(data.players||[]).forEach(p=>{if(!players.has(p.id))addPlayer(p.id,p.name,p.car,false);});}
- else if(data.type==="start"){if(data.arenaId)buildArena(data.arenaId);if(data.players)(data.players).forEach(p=>{if(!players.has(p.id))addPlayer(p.id,p.name,p.car,!!p.bot);});resetBattle();}
- else if(data.type==="snapshot")applySnapshot(data);
- else if(data.type==="fire"){if(data.owner!==localId)spawnProjectile(data.owner,data.weapon);}
- else if(data.type==="kill"){const p=players.get(data.attacker);if(p)p.kills++;updateLeaderboard();}
+ if(data.type==="welcome"){
+  localId=data.id;arenaId=data.arenaId||arenaId;buildArena(arenaId);
+  (data.players||[]).forEach(p=>{if(p.id!==localId)addPlayer(p.id,p.name,p.car,!!p.bot);});
+  addPlayer(localId,localName,carId,false);$("roomBox").style.display="block";$("roomCode").textContent="Joined room";$("startOnline").classList.add("hidden");$("roomPlayers").textContent="Verbonden met host. Wacht tot de host start.";
+ }else if(data.type==="roster"){
+  (data.players||[]).forEach(p=>{if(!players.has(p.id))addPlayer(p.id,p.name,p.car,!!p.bot);});
+ }else if(data.type==="start"){
+  if(data.arenaId)buildArena(data.arenaId);
+  if(data.players)(data.players).forEach(p=>{if(!players.has(p.id))addPlayer(p.id,p.name,p.car,!!p.bot);});
+  resetBattle();
+ }else if(data.type==="snapshot")applySnapshot(data);
+ else if(data.type==="ability"){
+  if(data.owner!==localId){const p=players.get(data.owner);if(p){p.ability=data.current||null;p.abilityCharges=Number(data.remaining)||0;applyAbility(p,data.ability);}}
+ }else if(data.type==="kill"){const p=players.get(data.attacker);if(p)p.kills++;updateLeaderboard();}
  else if(data.type==="respawn"){const p=players.get(data.id);if(p){p.x=data.x;p.z=data.z;p.alive=true;p.hp=p.maxHp;p.respawnAt=0;const m=meshes.get(p.id);if(m)m.visible=true;}}
- else if(data.type==="box"){const b=itemBoxes[data.index];const p=players.get(data.by);if(b){b.active=false;b.mesh.visible=false;b.respawn=performance.now()+5000;}if(p){p.weapon=data.weapon;p.ammo=data.ammo;}}
+ else if(data.type==="box"){const b=itemBoxes[data.index];const p=players.get(data.by);if(b){b.active=false;b.mesh.visible=false;b.respawn=performance.now()+5000;}if(p){p.ability=data.ability;p.abilityCharges=data.charges;}}
  else if(data.type==="end")endMatch();
  else if(data.type==="full")$("status").textContent="Deze arena is vol.";
 }
@@ -582,7 +594,7 @@ function animate(now){
   else{$("countdown").textContent="";
    timeLeft=Math.max(0,timeLeft-dt);
    players.forEach(p=>{if(p.alive&&(p.id===localId||(p.bot&&(role==="solo"||role==="host"))))updateMovement(p,dt,now);syncPlayer(p);});
-   updateProjectiles(dt,now);respawnPlayers(now);updateWorld(dt,now);followCamera(dt,now);updateNet(dt,now);
+   respawnPlayers(now);updateWorld(dt,now);followCamera(dt,now);updateNet(dt,now);
    if(now%500<dt*1000){updateLeaderboard();updateHUD();}
    if(timeLeft<=0)endMatch();
   }
