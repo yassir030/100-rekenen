@@ -415,7 +415,7 @@ function updateMovement(p,dt,now){
  const reverse=keys.has("KeyS")||keys.has("ArrowDown");
  const left=keys.has("KeyA")||keys.has("ArrowLeft")||touch.left;
  const right=keys.has("KeyD")||keys.has("ArrowRight")||touch.right;
- const boosting=keys.has("ShiftLeft")||keys.has("ShiftRight")||touch.boost||p.shieldUntil>now;
+ const boosting=keys.has("ShiftLeft")||keys.has("ShiftRight")||touch.boost||p.boostUntil>now||p.shieldUntil>now;
  if(forward)p.speed+=car.accel*dt;else p.speed-=7*dt;
  if(reverse)p.speed-=car.accel*1.25*dt;
  p.speed=THREE.MathUtils.clamp(p.speed,-8,boosting?car.max+8:car.max);
