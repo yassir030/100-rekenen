@@ -480,6 +480,7 @@
         state.speed = Math.max(0, Math.min(30, Number(data.speed) || 0));
         state.laps = Math.max(0, Math.min(3, Number(data.laps) || 0));
         state.finished = !!data.finished;
+        if (state.finished && gameRunning) endRace();
         broadcastHost({ type: "snapshot", states: Array.from(playerStates.entries()).map(([pid, p]) => ({ id: pid, x: p.x, z: p.z, yaw: p.yaw, speed: p.speed, laps: p.laps, finished: p.finished })) });
       }
     }
@@ -554,6 +555,8 @@
           } else if (data.type === "start") {
             beginRace();
             $("roomBox").style.display = "none";
+          } else if (data.type === "finish") {
+            endRace();
           } else if (data.type === "full") {
             setStatus("Deze kamer zit vol (maximaal 4 racers).");
             setConnection("ROOM FULL", false);
