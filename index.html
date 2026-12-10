@@ -1,1167 +1,580 @@
 <!doctype html>
 <html lang="nl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#08111f">
-  <meta name="description" content="Neon Kart Arena — een gratis browser-kartgame met solo- en online multiplayer-races.">
-  <title>Neon Kart Arena</title>
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preconnect" href="https://unpkg.com" crossorigin>
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"
-      }
-    }
-  </script>
-  <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #08111f;
-      --panel: rgba(11, 23, 40, .9);
-      --panel-2: rgba(18, 35, 57, .92);
-      --line: rgba(151, 190, 218, .18);
-      --text: #f3f8ff;
-      --muted: #9db1c7;
-      --cyan: #38d9c5;
-      --blue: #38bdf8;
-      --gold: #ffd166;
-      --danger: #ff6b7a;
-    }
-    * { box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    button, input { font: inherit; }
-    button { cursor: pointer; }
-    #game { position: fixed; inset: 0; display: block; width: 100%; height: 100%; outline: none; }
-    .shade { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, transparent 35%, rgba(3, 8, 15, .4) 100%); }
-    .topbar { position: fixed; top: 14px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 4; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 10px; padding: 9px 13px; border: 1px solid var(--line); background: rgba(7, 17, 30, .68); border-radius: 14px; backdrop-filter: blur(12px); }
-    .brand-mark { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; color: #04221f; background: linear-gradient(135deg, var(--cyan), var(--blue)); font-weight: 1000; }
-    .brand-title { font-weight: 900; letter-spacing: .08em; font-size: 13px; }
-    .brand-sub { color: var(--muted); font-size: 10px; letter-spacing: .12em; margin-top: 1px; }
-    .online-pill { padding: 8px 11px; border: 1px solid var(--line); background: rgba(7, 17, 30, .68); border-radius: 999px; font-size: 11px; color: var(--muted); backdrop-filter: blur(12px); }
-    .hud { position: fixed; z-index: 4; top: 78px; left: 16px; display: flex; gap: 9px; flex-wrap: wrap; pointer-events: none; }
-    .hud-card { min-width: 86px; padding: 9px 12px; border: 1px solid var(--line); background: rgba(7, 17, 30, .72); border-radius: 12px; backdrop-filter: blur(10px); }
-    .hud-label { color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-    .hud-value { margin-top: 2px; font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; }
-    #speedValue { color: var(--cyan); }
-    #raceStatus { position: fixed; top: 78px; right: 16px; z-index: 4; max-width: 190px; text-align: right; color: #d7e9f8; font-size: 12px; text-shadow: 0 2px 8px #000; pointer-events: none; }
-    .screen { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 18px; background: linear-gradient(120deg, rgba(4, 10, 19, .74), rgba(4, 10, 19, .35)); backdrop-filter: blur(7px); }
-    .menu { width: min(520px, 100%); max-height: min(90vh, 760px); overflow: auto; padding: clamp(20px, 4vw, 34px); border: 1px solid rgba(135, 192, 220, .22); border-radius: 24px; background: linear-gradient(145deg, rgba(11, 25, 43, .97), rgba(8, 17, 31, .97)); box-shadow: 0 25px 90px rgba(0,0,0,.5); }
-    .eyebrow { color: var(--cyan); letter-spacing: .2em; font-weight: 900; font-size: 10px; }
-    h1 { margin: 8px 0 7px; font-size: clamp(30px, 7vw, 49px); line-height: .98; letter-spacing: -.055em; }
-    h1 span { color: var(--cyan); }
-    .intro { margin: 0 0 22px; color: var(--muted); line-height: 1.55; font-size: 13px; }
-    .field-label { display: block; margin: 13px 0 7px; color: #c5d5e5; font-weight: 800; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
-    input { width: 100%; padding: 13px 14px; border: 1px solid var(--line); border-radius: 12px; outline: none; background: rgba(3, 11, 20, .8); color: var(--text); }
-    input:focus { border-color: rgba(56,217,197,.8); box-shadow: 0 0 0 3px rgba(56,217,197,.1); }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 13px; }
-    select { width: 100%; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; outline: none; background: #0b192a; color: var(--text); }
-    select:focus { border-color: rgba(56,217,197,.8); box-shadow: 0 0 0 3px rgba(56,217,197,.1); }
-    .loadout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0 3px; }
-    .loadout-card { min-width: 0; padding: 11px; border: 1px solid var(--line); border-radius: 14px; background: rgba(15,31,50,.72); }
-    .loadout-card .field-label { margin-top: 0; }
-    .select-note { min-height: 27px; padding-top: 7px; color: var(--muted); font-size: 10px; line-height: 1.35; }
-    .garage-icon { font-size: 21px; margin-right: 5px; vertical-align: -2px; }
-    .hud-card.boost-card .hud-value { color: var(--gold); }
-    @media (max-width: 420px) { .loadout-grid { grid-template-columns: 1fr; } }
-
-    .btn { border: 1px solid transparent; border-radius: 12px; padding: 13px 15px; color: #041a1a; background: linear-gradient(110deg, var(--cyan), #65e6cf); font-weight: 900; transition: transform .15s, filter .15s; }
-    .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
-    .btn:disabled { cursor: not-allowed; opacity: .48; transform: none; }
-    .btn.secondary { color: #e6f4ff; border-color: var(--line); background: #14263b; }
-    .btn.full { width: 100%; margin-top: 10px; }
-    .join-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-    .join-row .btn { white-space: nowrap; }
-    .divider { display: flex; align-items: center; gap: 12px; color: #71869b; font-size: 10px; letter-spacing: .12em; margin: 18px 0 2px; }
-    .divider::before, .divider::after { content: ""; height: 1px; background: var(--line); flex: 1; }
-    .room-box { display: none; margin-top: 17px; padding: 14px; border: 1px solid rgba(56,217,197,.28); border-radius: 14px; background: rgba(56,217,197,.055); }
-    .room-code { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; }
-    #roomCode { font-size: 15px; font-weight: 900; letter-spacing: .1em; overflow-wrap: anywhere; color: var(--cyan); }
-    .tiny-btn { border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; background: #172a40; color: #eaf5ff; font-weight: 800; font-size: 11px; }
-    #networkStatus { min-height: 18px; margin-top: 9px; color: var(--muted); font-size: 11px; line-height: 1.45; }
-    .fineprint { margin-top: 20px; color: #72879b; font-size: 10px; line-height: 1.5; }
-    .hidden { display: none !important; }
-    #countdown { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; pointer-events: none; font-size: clamp(65px, 18vw, 150px); font-weight: 1000; color: white; text-shadow: 0 8px 35px rgba(0,0,0,.65); }
-    #finishPanel { position: fixed; z-index: 8; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(360px, calc(100% - 32px)); padding: 24px; text-align: center; border: 1px solid var(--line); border-radius: 20px; background: rgba(7,17,30,.94); backdrop-filter: blur(15px); box-shadow: 0 20px 70px #0008; }
-    #finishPanel h2 { font-size: 30px; margin: 3px 0 8px; }
-    #finishPanel p { color: var(--muted); font-size: 13px; }
-    .controls { position: fixed; z-index: 6; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); display: none; justify-content: space-between; align-items: flex-end; pointer-events: none; }
-    .control-group { display: flex; gap: 9px; pointer-events: auto; }
-    .touch-btn { width: clamp(54px, 13vw, 70px); height: clamp(54px, 13vw, 70px); border: 1px solid rgba(220,245,255,.25); border-radius: 19px; background: rgba(7,20,35,.76); color: #f3faff; font-weight: 950; font-size: 21px; backdrop-filter: blur(10px); box-shadow: 0 8px 24px #0005; touch-action: none; user-select: none; }
-    .touch-btn.active, .touch-btn:active { background: rgba(56,217,197,.7); color: #05201e; }
-    .touch-btn.gas { width: clamp(65px, 16vw, 84px); height: clamp(65px, 16vw, 84px); border-radius: 50%; background: rgba(56,217,197,.22); border-color: rgba(56,217,197,.6); }
-    .touch-btn.boost { width: 55px; height: 55px; font-size: 11px; color: var(--gold); border-color: rgba(255,209,102,.4); }
-    .mobile-hint { position: fixed; bottom: 13px; left: 50%; transform: translateX(-50%); z-index: 3; color: #d5e5f4a8; font-size: 10px; white-space: nowrap; pointer-events: none; }
-    @media (pointer: coarse), (max-width: 760px) {
-      .controls { display: flex; }
-      .mobile-hint { display: none; }
-      .hud { top: 67px; left: 10px; gap: 6px; }
-      .hud-card { min-width: 66px; padding: 7px 9px; }
-      .hud-value { font-size: 16px; }
-      #raceStatus { top: 68px; right: 10px; max-width: 110px; font-size: 10px; }
-      .topbar { top: 9px; left: 10px; right: 10px; }
-      .brand { padding: 7px 9px; }
-    }
-    @media (max-width: 420px) {
-      .actions { grid-template-columns: 1fr; }
-      .online-pill { max-width: 128px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .touch-btn { width: 54px; height: 54px; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071326">
+<title>Neon Kart Arena — Battle Mode</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#071326;--panel:rgba(7,18,35,.9);--line:rgba(173,220,255,.2);--text:#f4f9ff;--muted:#a6bdd1;--cyan:#37e0dc;--blue:#48aaff;--gold:#ffcf55;--pink:#ff63be;--red:#ff657a}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}#game{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+.topbar{position:fixed;z-index:5;top:12px;left:14px;right:14px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none;gap:12px}.brand,.pill,.hudcard,.leaderboard,.weaponBox,.hpPanel{border:1px solid var(--line);background:rgba(5,16,32,.74);backdrop-filter:blur(13px);box-shadow:0 10px 28px #0003}.brand{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px}.brandmark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#29e9cc,#3c8bff);color:#082239;font-weight:1000;font-size:19px}.brandtitle{font-weight:1000;letter-spacing:.07em;font-size:14px}.brandsub{color:#93b1c8;font-size:9px;letter-spacing:.17em}.pill{padding:9px 13px;border-radius:999px;color:#8ef7d7;font-weight:900;font-size:11px}
+.hud{position:fixed;z-index:5;top:70px;left:14px;display:flex;gap:8px;pointer-events:none}.hudcard{min-width:76px;padding:8px 11px;border-radius:12px}.hudlabel{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:900}.hudvalue{font-size:20px;font-weight:1000;font-variant-numeric:tabular-nums;margin-top:1px}.timer{color:#ffe17f}.kills{color:#6ef3d0}.leaderboard{position:fixed;z-index:5;right:14px;top:70px;width:185px;padding:11px;border-radius:14px;pointer-events:none}.leader-title{font-size:10px;font-weight:1000;letter-spacing:.15em;color:#9eb8ce;margin-bottom:8px}.leader-row{display:flex;align-items:center;gap:7px;padding:5px 0;border-top:1px solid #ffffff0d;font-size:11px}.leader-row:first-child{border-top:0}.leader-rank{color:#8da8bf;width:14px}.leader-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.leader-kills{font-weight:1000;color:#ffe17f}.leader-row.me .leader-name{color:var(--cyan);font-weight:900}
+.bottomHud{position:fixed;z-index:5;left:14px;bottom:15px;display:flex;align-items:flex-end;gap:10px;pointer-events:none}.hpPanel{padding:10px 12px;border-radius:14px;min-width:172px}.hpTop{display:flex;justify-content:space-between;font-size:10px;font-weight:900;margin-bottom:7px}.hpTrack{height:10px;border-radius:99px;background:#3a2434;overflow:hidden}.hpFill{height:100%;width:100%;background:linear-gradient(90deg,#ff647b,#ffda62,#44e2b9);border-radius:99px;transition:width .14s}.weaponBox{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:14px;min-width:190px}.weaponIcon{font-size:31px;filter:drop-shadow(0 3px 8px #0008)}.weaponName{font-size:12px;font-weight:1000}.weaponHint{font-size:9px;color:var(--muted);margin-top:2px}.weaponAmmo{margin-left:auto;font-size:17px;font-weight:1000;color:var(--gold)}
+.screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:linear-gradient(120deg,#061226cc,#07162a88);backdrop-filter:blur(7px)}.menu{width:min(920px,100%);max-height:93vh;overflow:auto;padding:clamp(18px,3vw,30px);border:1px solid #9edbff35;border-radius:24px;background:linear-gradient(145deg,#102b49f5,#07162cf5);box-shadow:0 24px 90px #0009}.hero{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--cyan);font-weight:1000}.hero h1{font-size:clamp(30px,5vw,51px);line-height:.95;letter-spacing:-.06em;margin:8px 0}.hero h1 span{color:#5bb7ff}.intro{max-width:440px;color:#acc3d7;line-height:1.55;font-size:13px;margin:9px 0 16px}.miniBadge{padding:8px 10px;border:1px solid #55dfe044;color:#a6fff0;background:#28d8c514;border-radius:10px;font-size:10px;font-weight:900;white-space:nowrap}.sectionTitle{font-size:11px;font-weight:1000;letter-spacing:.15em;color:#a6bfd4;margin:18px 0 9px}.mapGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.mapCard{position:relative;text-align:left;overflow:hidden;min-width:0;padding:0;border:1px solid #b1dbff24;border-radius:14px;background:#102842;color:#fff;transition:.15s}.mapCard.selected{border:2px solid var(--cyan);box-shadow:0 0 0 3px #38e7d51a,0 8px 28px #2ce5dc26}.mapArt{height:88px;position:relative;overflow:hidden}.mapArt:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,transparent 30%,#06142a99)}.mapArt svg{width:100%;height:100%;display:block}.mapInfo{padding:9px 10px}.mapName{font-weight:1000;font-size:12px}.mapSub{font-size:9px;color:#aac0d4;margin-top:3px;line-height:1.35}
+.carGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.carCard{border:1px solid #b1dbff24;border-radius:14px;padding:8px;background:#102842;color:#fff;text-align:left;min-width:0}.carCard.selected{border:2px solid #ffcf55;box-shadow:0 0 0 3px #ffcf5517}.carArt{height:80px;display:grid;place-items:center;border-radius:9px;background:radial-gradient(ellipse at 50% 70%,#2e6687,transparent 70%),linear-gradient(135deg,#122a46,#07152a)}.carArt svg{width:100%;height:100%}.carName{font-size:12px;font-weight:1000;margin:7px 2px 2px}.carStat{font-size:9px;color:#a8c0d3;margin:0 2px}
+.menuBottom{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;align-items:end}.fieldLabel{display:block;color:#aac1d4;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}input,select{width:100%;background:#07182c;border:1px solid #b3d8f52b;color:#f4f9ff;padding:11px 12px;border-radius:10px;outline:none}input:focus,select:focus{border-color:var(--cyan)}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn{border:1px solid transparent;border-radius:11px;padding:12px 14px;font-weight:1000;color:#062031;background:linear-gradient(110deg,#3ce5d2,#55acff);transition:.15s}.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn.secondary{border-color:#b3d8f52b;color:#e5f4ff;background:#183754}.btn.pink{background:linear-gradient(110deg,#ff85bf,#ffcf67)}.btn.full{width:100%;margin-top:9px}
+.roomBox{display:none;margin-top:12px;padding:12px;border:1px solid #44dbc655;border-radius:12px;background:#29d6bf0d}.roomCode{font-weight:1000;color:var(--cyan);word-break:break-all}.status{font-size:10px;color:#9eb6cc;min-height:16px;margin-top:8px}.fineprint{font-size:9px;line-height:1.45;color:#7894ac;margin-top:15px}
+.hidden{display:none!important}.countdown{position:fixed;z-index:7;inset:0;display:grid;place-items:center;pointer-events:none;font-size:clamp(65px,18vw,140px);font-weight:1000;text-shadow:0 8px 40px #000c;color:white}
+.finish{position:fixed;z-index:22;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 28px));padding:24px;border:1px solid #b2dfff35;border-radius:20px;background:#071a31f5;box-shadow:0 25px 80px #000b;text-align:center}.finish h2{font-size:30px;margin:5px}.finish p{color:#adc3d6;font-size:13px}
+.mobileControls{position:fixed;z-index:9;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:none;align-items:flex-end;justify-content:space-between;pointer-events:none}.touchGroup{display:flex;gap:7px;pointer-events:auto}.touch{width:58px;height:58px;border-radius:17px;background:#07192bcc;border:1px solid #c6e7ff42;color:white;font-size:19px;font-weight:1000;touch-action:none;user-select:none;backdrop-filter:blur(9px)}.touch:active,.touch.active{background:#39cfcbbb;color:#06212b}.touch.fire{width:72px;height:72px;border-radius:50%;font-size:12px;color:#ffe6a1;border-color:#ffcf6577;background:#8e4a35cc}.touch.boost{color:#6df4d7}
+@media(pointer:coarse),(max-width:760px){.mobileControls{display:flex}.hud{top:63px;left:9px;gap:5px}.hudcard{min-width:63px;padding:6px 8px}.hudvalue{font-size:16px}.leaderboard{right:8px;top:63px;width:138px;padding:8px}.leader-row{font-size:9px;padding:4px 0}.leader-title{font-size:9px}.bottomHud{left:8px;bottom:90px;gap:6px}.hpPanel{min-width:130px;padding:8px}.weaponBox{min-width:145px;padding:7px 9px}.weaponIcon{font-size:25px}.weaponName{font-size:10px}.weaponHint{font-size:8px}.hero{display:block}.miniBadge{display:inline-block}.menu{max-height:95vh}.mapGrid,.carGrid{grid-template-columns:repeat(2,1fr)}.mapArt{height:72px}.carArt{height:66px}.menuBottom{grid-template-columns:1fr}.actions{grid-template-columns:1fr 1fr}}
+@media(max-width:390px){.brandtitle{font-size:11px}.brandsub{font-size:8px}.pill{font-size:9px;padding:7px 8px}.leaderboard{width:120px}.hudcard{min-width:57px}.bottomHud{bottom:83px}.weaponBox{min-width:130px}.hpPanel{min-width:115px}}
+</style>
 </head>
 <body>
-  <canvas id="game" aria-label="3D kart race"></canvas>
-  <div class="shade"></div>
-
-  <div class="topbar">
-    <div class="brand">
-      <div class="brand-mark">N</div>
-      <div><div class="brand-title">NEON KART ARENA</div><div class="brand-sub">ARCADE RACING</div></div>
-    </div>
-    <div class="online-pill" id="connectionPill">● SOLO READY</div>
+<canvas id="game"></canvas>
+<div class="topbar"><div class="brand"><div class="brandmark">N</div><div><div class="brandtitle">NEON KART ARENA</div><div class="brandsub">FREE-FOR-ALL BATTLE</div></div></div><div class="pill" id="networkPill">● SOLO READY</div></div>
+<div class="hud hidden" id="hud">
+ <div class="hudcard"><div class="hudlabel">Tijd</div><div class="hudvalue timer" id="timer">03:00</div></div>
+ <div class="hudcard"><div class="hudlabel">Kills</div><div class="hudvalue kills" id="kills">0</div></div>
+ <div class="hudcard"><div class="hudlabel">Spelers</div><div class="hudvalue" id="players">7</div></div>
+</div>
+<div class="leaderboard hidden" id="leaderboard"><div class="leader-title">🏆 BATTLE LEADERBOARD</div><div id="leaderRows"></div></div>
+<div class="bottomHud hidden" id="bottomHud">
+ <div class="hpPanel"><div class="hpTop"><span>❤️ ARMOR</span><span id="hpText">100 / 100</span></div><div class="hpTrack"><div class="hpFill" id="hpFill"></div></div></div>
+ <div class="weaponBox"><div class="weaponIcon" id="weaponIcon">🎲</div><div><div class="weaponName" id="weaponName">Mystery Box</div><div class="weaponHint" id="weaponHint">Spatie / FIRE om te gebruiken</div></div><div class="weaponAmmo" id="weaponAmmo">—</div></div>
+</div>
+<div class="countdown" id="countdown"></div>
+<div class="screen" id="menuScreen">
+ <main class="menu">
+  <div class="hero"><div><div class="eyebrow">NO LAPS. NO FINISH LINE. JUST MAYHEM.</div><h1>NEON KART <span>BATTLE</span></h1><p class="intro">Spring in je kart, pak mystery boxes en schakel andere racers uit. Blijf in beweging, verzamel power-ups en eindig bovenaan het leaderboard.</p></div><div class="miniBadge">⚡ 3 MINUTE DEATHMATCH</div></div>
+  <div class="sectionTitle">01 / KIES JE ARENA</div>
+  <div class="mapGrid" id="mapGrid">
+   <button class="mapCard selected" data-map="ruins"><div class="mapArt"><svg viewBox="0 0 160 90"><defs><linearGradient id="ruinSky" x2="0" y2="1"><stop stop-color="#65b7ff"/><stop offset="1" stop-color="#f6bd83"/></linearGradient></defs><rect width="160" height="90" fill="url(#ruinSky)"/><path d="M0 64L28 25 49 48 73 17 106 48 131 25 160 56V90H0" fill="#65798c"/><path d="M0 67L160 67V90H0" fill="#927a5e"/><path d="M18 60V31H45V60M24 31V19H39V31M116 60V26H141V60M121 26V15H136V26" fill="#c7a77e"/><path d="M57 67L73 46 89 67" fill="#263e4d"/><circle cx="73" cy="48" r="3" fill="#ffe38b"/></svg></div><div class="mapInfo"><div class="mapName">🏚️ Ruined Citadel</div><div class="mapSub">Oude muren, ruïnes en schansen.</div></div></button>
+   <button class="mapCard" data-map="island"><div class="mapArt"><svg viewBox="0 0 160 90"><defs><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#56d8e5"/><stop offset="1" stop-color="#1376b2"/></linearGradient></defs><rect width="160" height="90" fill="url(#sea)"/><path d="M0 73Q25 51 49 65T99 61T160 68V90H0" fill="#d9c18a"/><path d="M17 76L36 42 57 53 73 34 92 62 118 46 142 76" fill="#5b9b61"/><path d="M42 54L50 20 57 54M46 35L33 27M52 39L66 25" stroke="#67472d" stroke-width="4" fill="none"/><path d="M104 72L118 41 132 72" fill="#765e48"/></svg></div><div class="mapInfo"><div class="mapName">🏝️ Palm Brawl Bay</div><div class="mapSub">Tropisch eiland en waterkanten.</div></div></button>
+   <button class="mapCard" data-map="neon"><div class="mapArt"><svg viewBox="0 0 160 90"><defs><linearGradient id="citySky" x2="0" y2="1"><stop stop-color="#16134b"/><stop offset="1" stop-color="#a533b6"/></linearGradient></defs><rect width="160" height="90" fill="url(#citySky)"/><path d="M0 63V24H24V63M29 63V11H57V63M63 63V32H85V63M94 63V14H122V63M129 63V28H160V63" fill="#192d60"/><g fill="#4bf2ee"><path d="M7 32H15V37H7M36 21H48V26H36M101 25H114V30H101M137 38H151V43H137"/></g><path d="M0 68H160V90H0" fill="#252444"/><path d="M0 82L160 72" stroke="#ff4fce" stroke-width="2"/></svg></div><div class="mapInfo"><div class="mapName">🌆 Neon Grid</div><div class="mapSub">Lichtreclames, bruggen en tunnels.</div></div></button>
+   <button class="mapCard" data-map="frost"><div class="mapArt"><svg viewBox="0 0 160 90"><defs><linearGradient id="iceSky" x2="0" y2="1"><stop stop-color="#9be5ff"/><stop offset="1" stop-color="#dceeff"/></linearGradient></defs><rect width="160" height="90" fill="url(#iceSky)"/><path d="M0 69L35 17 59 51 89 10 119 50 140 21 160 66V90H0" fill="#8db6ce"/><path d="M23 90L58 53 82 90M83 90L118 55 144 90" fill="#effaff"/><path d="M0 74H160V90H0" fill="#8fd3e9"/></svg></div><div class="mapInfo"><div class="mapName">❄️ Frost Yard</div><div class="mapSub">Gladde ijsvelden en sneeuwmuren.</div></div></button>
   </div>
-
-  <div class="hud hidden" id="hud">
-    <div class="hud-card"><div class="hud-label">Snelheid</div><div class="hud-value"><span id="speedValue">0</span><small style="font-size:10px"> km/u</small></div></div>
-    <div class="hud-card"><div class="hud-label">Ronde</div><div class="hud-value" id="lapValue">1 / 3</div></div>
-    <div class="hud-card"><div class="hud-label">Positie</div><div class="hud-value" id="positionValue">1 / 1</div></div><div class="hud-card boost-card"><div class="hud-label">Boosts</div><div class="hud-value" id="boostValue">3</div></div>
+  <div class="sectionTitle">02 / JOUW GARAGE</div>
+  <div class="carGrid" id="carGrid">
+   <button class="carCard selected" data-car="comet"><div class="carArt"><svg viewBox="0 0 150 82"><path d="M16 53L25 40 49 34 61 19H99L119 35 133 43 138 57 129 62H19Z" fill="#22d6d4" stroke="#d7ffff" stroke-width="2"/><path d="M61 23H96L111 38H50Z" fill="#9deaff" stroke="#e9ffff" stroke-width="2"/><circle cx="41" cy="59" r="13" fill="#101c2d" stroke="#68f7f0" stroke-width="4"/><circle cx="115" cy="59" r="13" fill="#101c2d" stroke="#68f7f0" stroke-width="4"/><path d="M61 29L73 21 85 29" fill="none" stroke="#fff" stroke-width="3"/></svg></div><div class="carName">⚡ Comet</div><div class="carStat">Allround · balans</div></button>
+   <button class="carCard" data-car="speedster"><div class="carArt"><svg viewBox="0 0 150 82"><path d="M10 55L24 45 45 40 61 21H104L124 42 143 49 137 61H10Z" fill="#fc4b62" stroke="#ffd0d5" stroke-width="2"/><path d="M61 24H101L113 42H48Z" fill="#b9edff"/><circle cx="39" cy="60" r="12" fill="#101c2d" stroke="#ff8291" stroke-width="4"/><circle cx="118" cy="60" r="12" fill="#101c2d" stroke="#ff8291" stroke-width="4"/><path d="M24 37L9 29 32 32" fill="#ffb5c3"/></svg></div><div class="carName">🏎️ Speedster</div><div class="carStat">Snel · lichte grip</div></button>
+   <button class="carCard" data-car="rally"><div class="carArt"><svg viewBox="0 0 150 82"><path d="M18 53L23 38 47 33 55 19H101L119 34 135 44 138 59H13Z" fill="#ffc94e" stroke="#fff1bc" stroke-width="2"/><path d="M57 23H98L111 39H45Z" fill="#b7eaff"/><circle cx="39" cy="60" r="15" fill="#101c2d" stroke="#ffdc71" stroke-width="5"/><circle cx="117" cy="60" r="15" fill="#101c2d" stroke="#ffdc71" stroke-width="5"/><path d="M52 20L47 10H104L110 20" fill="#253850"/></svg></div><div class="carName">🛞 Rally</div><div class="carStat">Grip · wendbaar</div></button>
+   <button class="carCard" data-car="monster"><div class="carArt"><svg viewBox="0 0 150 82"><path d="M21 45L33 29H112L129 43 139 57H11Z" fill="#9868f4" stroke="#e0ceff" stroke-width="2"/><path d="M49 28L58 17H100L111 30Z" fill="#bdeaff"/><circle cx="38" cy="60" r="18" fill="#101c2d" stroke="#b48bff" stroke-width="6"/><circle cx="117" cy="60" r="18" fill="#101c2d" stroke="#b48bff" stroke-width="6"/></svg></div><div class="carName">🚙 Monster</div><div class="carStat">Tanky · stevig</div></button>
   </div>
-  <div id="raceStatus"></div>
-  <div id="countdown"></div>
-
-  <div class="screen" id="menuScreen">
-    <section class="menu">
-      <div class="eyebrow">READY. SET. RACE.</div>
-      <h1>NEON <span>KART</span><br>ARENA</h1>
-      <p class="intro">Kies een wereld, bouw je eigen garage-loadout, pak boost-orbs en race tegen vrienden. Vier circuits en vier unieke karts wachten op je.</p>
-
-      <label class="field-label" for="playerName">Jouw racenaam</label>
-      <input id="playerName" maxlength="16" autocomplete="nickname" value="Racer" placeholder="Kies een naam">
-      <div class="loadout-grid">
-        <div class="loadout-card">
-          <label class="field-label" for="trackSelect"><span class="garage-icon">🗺️</span>Circuit kiezen</label>
-          <select id="trackSelect">
-            <option value="forest">🌲 Pine Valley</option>
-            <option value="desert">🌵 Dusty Dunes</option>
-            <option value="snow">❄️ Frostbite Ridge</option>
-            <option value="neon">🌆 Neon Downtown</option>
-          </select>
-          <div class="select-note" id="trackNote">Groene heuvels en snelle bochten.</div>
-        </div>
-        <div class="loadout-card">
-          <label class="field-label" for="carSelect"><span class="garage-icon">🏎️</span>Jouw kart</label>
-          <select id="carSelect">
-            <option value="comet">⚡ Comet — allround</option>
-            <option value="speedster">🏁 Speedster — snel</option>
-            <option value="rally">🛞 Rally — wendbaar</option>
-            <option value="monster">🚙 Monster — krachtig</option>
-          </select>
-          <div class="select-note" id="carNote">Gebalanceerd: goede snelheid en grip.</div>
-        </div>
-      </div>
-
-      <button class="btn full" id="soloButton">▶ &nbsp; SOLO RACE STARTEN</button>
-      <div class="divider">ONLINE MULTIPLAYER</div>
-      <div class="actions">
-        <button class="btn secondary" id="createRoomButton">＋ Kamer maken</button>
-        <button class="btn secondary" id="showJoinButton">↗ Kamer joinen</button>
-      </div>
-      <div id="joinArea" class="hidden">
-        <label class="field-label" for="joinCode">Kamercode van host</label>
-        <div class="join-row"><input id="joinCode" maxlength="48" placeholder="Plak de kamercode"><button class="btn" id="joinRoomButton">Join</button></div>
-      </div>
-      <div class="room-box" id="roomBox">
-        <div class="field-label" style="margin-top:0">Deel deze kamercode</div>
-        <div class="room-code"><span id="roomCode">Verbinden…</span><button class="tiny-btn" id="copyCodeButton">Kopieer</button></div>
-        <div id="roomPlayers" style="font-size:11px;color:#c6d9e8">Wachten op racers…</div>
-        <button class="btn full" id="startOnlineButton">RACE STARTEN</button>
-      </div>
-      <div id="networkStatus">Solo spelen werkt zonder account.</div>
-      <div class="fineprint">Maximaal 4 racers per kamer. Multiplayer gebruikt een peer-to-peer verbinding. Een netwerk of browser kan externe gameverbindingen blokkeren.</div>
-    </section>
+  <div class="menuBottom">
+   <div><label class="fieldLabel" for="playerName">Racenaam</label><input id="playerName" maxlength="16" value="Racer" autocomplete="nickname" placeholder="Kies een naam"></div>
+   <div><div class="actions"><button class="btn" id="soloButton">⚔️ BOT BATTLE</button><button class="btn pink" id="createRoomButton">🌐 ONLINE ROOM</button></div><button class="btn secondary full" id="toggleJoin">Join met kamercode</button><div id="joinArea" class="hidden"><label class="fieldLabel" for="joinCode" style="margin-top:8px">Kamercode</label><div style="display:flex;gap:7px"><input id="joinCode" placeholder="Kamercode"><button class="btn" id="joinButton">JOIN</button></div></div></div>
   </div>
-
-  <div class="controls" id="touchControls">
-    <div class="control-group">
-      <button class="touch-btn" data-control="left" aria-label="Links sturen">◀</button>
-      <button class="touch-btn" data-control="right" aria-label="Rechts sturen">▶</button>
-    </div>
-    <div class="control-group">
-      <button class="touch-btn boost" data-control="boost">BOOST</button>
-      <button class="touch-btn gas" data-control="gas" aria-label="Gas geven">▲</button>
-    </div>
-  </div>
-  <div class="mobile-hint">WASD / pijltjestoetsen = sturen & rijden · SHIFT / SPACE = boost</div>
-
-  <div id="finishPanel" class="hidden">
-    <div class="eyebrow">RACE COMPLETED</div>
-    <h2 id="finishTitle">FINISH!</h2>
-    <p id="finishText">Goed gereden!</p>
-    <button class="btn full" id="raceAgainButton">Opnieuw racen</button>
-    <button class="btn secondary full" id="backMenuButton">Terug naar menu</button>
-  </div>
-
-  <script type="module">
-    import * as THREE from "three";
-
-    const $ = (id) => document.getElementById(id);
-    const canvas = $("game");
-    const menuScreen = $("menuScreen");
-    const hud = $("hud");
-    const raceStatus = $("raceStatus");
-    const countdown = $("countdown");
-    const finishPanel = $("finishPanel");
-    const connectionPill = $("connectionPill");
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x82c9dc);
-    scene.fog = new THREE.Fog(0x82c9dc, 65, 155);
-
-    const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 260);
-    camera.position.set(0, 30, 36);
-
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-
-    const hemi = new THREE.HemisphereLight(0xdff7ff, 0x3c6745, 2.0);
-    scene.add(hemi);
-    const sun = new THREE.DirectionalLight(0xffffff, 2.1);
-    sun.position.set(-25, 42, 18);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.camera.left = -48;
-    sun.shadow.camera.right = 48;
-    sun.shadow.camera.top = 48;
-    sun.shadow.camera.bottom = -48;
-    scene.add(sun);
-
-    const mat = (color, roughness) => new THREE.MeshStandardMaterial({ color: color, roughness: roughness === undefined ? 0.78 : roughness });
-    const TRACKS = {
-      forest: { name: "Pine Valley", rx: 18.55, ratio: 0.62, sky: 0x82c9dc, fog: 0x82c9dc, ground: 0x55965f, road: 0x343b47, edge: 0xe9f0e9, theme: "forest", note: "Groene heuvels, dennenbossen en snelle bochten." },
-      desert: { name: "Dusty Dunes", rx: 20.5, ratio: 0.54, sky: 0xf2bd79, fog: 0xe8b16b, ground: 0xc69a57, road: 0x51483e, edge: 0xffe6b2, theme: "desert", note: "Woestijnzand, rotsen en scherpe haarspeldbochten." },
-      snow: { name: "Frostbite Ridge", rx: 17.5, ratio: 0.70, sky: 0xa8d8ed, fog: 0xc5e3ef, ground: 0xd7e9ef, road: 0x526576, edge: 0xffffff, theme: "snow", note: "Een ijskoud bergcircuit met besneeuwde sparren." },
-      neon: { name: "Neon Downtown", rx: 19.8, ratio: 0.58, sky: 0x111b38, fog: 0x202c55, ground: 0x28324a, road: 0x171f30, edge: 0x42e5d4, theme: "neon", note: "Een nachtelijke stad vol licht en neonpalen." }
-    };
-    const VEHICLES = {
-      comet: { name: "Comet", note: "Gebalanceerd: goede snelheid en grip.", color: 0x38d9c5, maxSpeed: 17, accel: 15, steer: 2.35, wheel: 0.34 },
-      speedster: { name: "Speedster", note: "De hoogste topsnelheid, maar iets minder grip.", color: 0xff6b7a, maxSpeed: 21.5, accel: 18, steer: 2.05, wheel: 0.30 },
-      rally: { name: "Rally", note: "Extra grip en scherpe besturing in de bochten.", color: 0xffd166, maxSpeed: 18.5, accel: 15.5, steer: 2.85, wheel: 0.37 },
-      monster: { name: "Monster", note: "Grote banden en veel kracht, maar minder topsnelheid.", color: 0x8c7bff, maxSpeed: 15.5, accel: 19, steer: 1.85, wheel: 0.52 }
-    };
-    let selectedTrackId = "forest";
-    let selectedVehicleId = "comet";
-    let trackConfig = TRACKS[selectedTrackId];
-    const trackGroup = new THREE.Group();
-    const environmentGroup = new THREE.Group();
-    scene.add(trackGroup, environmentGroup);
-    const pickupObjects = [];
-    let trackVisuals = [];
-
-    function clearGroup(group) {
-      while (group.children.length) {
-        const child = group.children.pop();
-        child.parent = null;
-        child.traverse((obj) => {
-          if (obj.geometry) obj.geometry.dispose();
-          if (obj.material) {
-            if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
-            else obj.material.dispose();
-          }
-        });
-      }
-    }
-    function ellipseLine(group, rx, rz, color, y) {
-      const points = [];
-      for (let i = 0; i <= 180; i++) {
-        const a = i / 180 * Math.PI * 2;
-        points.push(new THREE.Vector3(Math.cos(a) * rx, y, Math.sin(a) * rz));
-      }
-      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color: color }));
-      group.add(line);
-    }
-    function addPine(x, z, scale, snow) {
-      const group = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.19, 1.2, 6), mat(0x72523b));
-      trunk.position.y = 0.6;
-      const pine = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.4, 7), mat(snow ? 0xeaf6fb : 0x276448));
-      pine.position.y = 1.9;
-      group.add(trunk, pine);
-      if (snow) {
-        const cap = new THREE.Mesh(new THREE.ConeGeometry(0.64, 1.6, 7), mat(0xffffff));
-        cap.position.y = 2.15;
-        group.add(cap);
-      }
-      group.position.set(x, 0, z);
-      group.scale.setScalar(scale);
-      environmentGroup.add(group);
-    }
-    function addCactus(x, z, scale) {
-      const g = new THREE.Group();
-      const green = mat(0x39794e);
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 2.5, 8), green);
-      stem.position.y = 1.25;
-      const armA = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 1.05, 7), green);
-      armA.position.set(0.35, 1.25, 0);
-      armA.rotation.z = -0.75;
-      const armB = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.9, 7), green);
-      armB.position.set(-0.3, 1.45, 0);
-      armB.rotation.z = 0.75;
-      g.add(stem, armA, armB);
-      g.position.set(x, 0, z);
-      g.scale.setScalar(scale);
-      environmentGroup.add(g);
-    }
-    function addCityBuilding(x, z, height, color) {
-      const g = new THREE.Group();
-      const building = new THREE.Mesh(new THREE.BoxGeometry(3.2, height, 3.2), mat(color, 0.55));
-      building.position.y = height / 2;
-      g.add(building);
-      const windowMat = new THREE.MeshBasicMaterial({ color: 0x53e6dc });
-      for (let y = 1.1; y < height - 0.5; y += 1.5) {
-        for (const side of [-1, 1]) {
-          const windowMesh = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.55, 0.42), windowMat);
-          windowMesh.position.set(side * 1.62, y, 0.1);
-          g.add(windowMesh);
-        }
-      }
-      g.position.set(x, 0, z);
-      environmentGroup.add(g);
-    }
-    function buildTrack(id) {
-      selectedTrackId = TRACKS[id] ? id : "forest";
-      trackConfig = TRACKS[selectedTrackId];
-      clearGroup(trackGroup);
-      clearGroup(environmentGroup);
-      pickupObjects.length = 0;
-      const cfg = trackConfig;
-      const rx = cfg.rx;
-      const rz = rx * cfg.ratio;
-      const outer = rx + 5.45;
-      const inner = rx - 5.45;
-      scene.background = new THREE.Color(cfg.sky);
-      scene.fog = new THREE.Fog(cfg.fog, 65, 155);
-      hemi.color.set(cfg.theme === "snow" ? 0xe8f7ff : cfg.sky);
-      hemi.groundColor.set(cfg.ground);
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), mat(cfg.ground));
-      ground.rotation.x = -Math.PI / 2;
-      ground.position.y = -0.12;
-      ground.receiveShadow = true;
-      environmentGroup.add(ground);
-
-      const road = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 180), mat(cfg.road, 0.94));
-      road.rotation.x = -Math.PI / 2;
-      road.scale.y = cfg.ratio;
-      road.position.y = 0.015;
-      road.receiveShadow = true;
-      trackGroup.add(road);
-      const outerLineRx = outer, innerLineRx = inner;
-      ellipseLine(trackGroup, outerLineRx, outerLineRx * cfg.ratio, cfg.edge, 0.06);
-      ellipseLine(trackGroup, innerLineRx, innerLineRx * cfg.ratio, cfg.edge, 0.06);
-
-      const dashMaterial = new THREE.LineDashedMaterial({ color: cfg.edge, dashSize: 1.35, gapSize: 1.15, transparent: true, opacity: 0.85 });
-      const centerPoints = [];
-      for (let i = 0; i <= 320; i++) {
-        const a = i / 320 * Math.PI * 2;
-        centerPoints.push(new THREE.Vector3(Math.cos(a) * rx, 0.07, Math.sin(a) * rz));
-      }
-      const centerLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(centerPoints), dashMaterial);
-      centerLine.computeLineDistances();
-      trackGroup.add(centerLine);
-
-      const startLine = new THREE.Group();
-      const tileSize = outer / 48;
-      for (let row = 0; row < 10; row++) {
-        const tile = new THREE.Mesh(new THREE.BoxGeometry(tileSize, 0.04, 0.85), ((row % 2) === 0 ? mat(0xffffff) : mat(0x172334)));
-        tile.position.set(-outer * 0.16 + row * tileSize, 0.095, rz * 0.75);
-        startLine.add(tile);
-      }
-      trackGroup.add(startLine);
-
-      if (cfg.theme === "forest") {
-        for (let i = 0; i < 68; i++) {
-          const a = Math.random() * Math.PI * 2;
-          const radius = outer + 4 + Math.random() * 12;
-          addPine(Math.cos(a) * radius, Math.sin(a) * radius * cfg.ratio, 0.72 + Math.random() * 0.55, false);
-        }
-        for (let i = 0; i < 13; i++) {
-          const a = Math.random() * Math.PI * 2, radius = 3 + Math.random() * 7;
-          addPine(Math.cos(a) * radius, Math.sin(a) * radius, 0.55 + Math.random() * 0.35, false);
-        }
-      } else if (cfg.theme === "desert") {
-        for (let i = 0; i < 48; i++) {
-          const a = Math.random() * Math.PI * 2, radius = outer + 3 + Math.random() * 17;
-          addCactus(Math.cos(a) * radius, Math.sin(a) * radius * cfg.ratio, 0.65 + Math.random() * 0.75);
-        }
-        for (let i = 0; i < 30; i++) {
-          const a = Math.random() * Math.PI * 2, radius = outer + 2 + Math.random() * 15;
-          const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.7 + Math.random() * 1.6, 0), mat(0x8f6847));
-          rock.position.set(Math.cos(a) * radius, 0.55, Math.sin(a) * radius * cfg.ratio);
-          rock.rotation.set(Math.random(), Math.random(), Math.random());
-          environmentGroup.add(rock);
-        }
-      } else if (cfg.theme === "snow") {
-        for (let i = 0; i < 78; i++) {
-          const a = Math.random() * Math.PI * 2, radius = outer + 4 + Math.random() * 14;
-          addPine(Math.cos(a) * radius, Math.sin(a) * radius * cfg.ratio, 0.75 + Math.random() * 0.65, true);
-        }
-        for (let i = 0; i < 14; i++) {
-          const a = Math.random() * Math.PI * 2, radius = outer + 5 + Math.random() * 8;
-          const ice = new THREE.Mesh(new THREE.DodecahedronGeometry(1 + Math.random(), 0), mat(0xbde7f5, 0.25));
-          ice.position.set(Math.cos(a) * radius, 0.9, Math.sin(a) * radius * cfg.ratio);
-          environmentGroup.add(ice);
-        }
-      } else {
-        for (let i = 0; i < 28; i++) {
-          const a = i / 28 * Math.PI * 2, radius = outer + 9;
-          addCityBuilding(Math.cos(a) * radius, Math.sin(a) * radius * cfg.ratio, 7 + Math.random() * 18, [0x273b62,0x35466b,0x263552][i % 3]);
-        }
-        for (let i = 0; i < 24; i++) {
-          const a = i / 24 * Math.PI * 2, radius = outer + 1.2;
-          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 3.3, 8), mat(0x273e55));
-          pole.position.set(Math.cos(a) * radius, 1.6, Math.sin(a) * radius * cfg.ratio);
-          const light = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x38d9c5 : 0xff4fd8 }));
-          light.position.set(pole.position.x, 3.35, pole.position.z);
-          environmentGroup.add(pole, light);
-        }
-      }
-
-      if (cfg.theme !== "neon") {
-        const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
-        for (let i = 0; i < 14; i++) {
-          const cloud = new THREE.Group();
-          for (let j = 0; j < 3; j++) {
-            const puff = new THREE.Mesh(new THREE.SphereGeometry(1.3 + Math.random() * 1.1, 9, 7), cloudMat);
-            puff.position.set(j * 1.3, Math.random() * 0.55, Math.random() * 0.7);
-            cloud.add(puff);
-          }
-          cloud.position.set((Math.random() - 0.5) * 130, 23 + Math.random() * 22, (Math.random() - 0.5) * 100);
-          environmentGroup.add(cloud);
-        }
-      }
-
-      for (let i = 0; i < 5; i++) {
-        const a = (i / 5) * Math.PI * 2 + Math.PI * 0.17;
-        const x = Math.cos(a) * rx;
-        const z = Math.sin(a) * rz;
-        const group = new THREE.Group();
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.12, 8, 18), new THREE.MeshBasicMaterial({ color: 0xffd166 }));
-        const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 1), new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0x8b4e00, emissiveIntensity: 1.1, metalness: 0.3, roughness: 0.25 }));
-        orb.position.y = 0.2;
-        group.add(ring, orb);
-        group.position.set(x, 1.0, z);
-        environmentGroup.add(group);
-        pickupObjects.push({ group: group, x: x, z: z, active: true, respawnAt: 0, phase: Math.random() * 6 });
-      }
-      raceStatus.textContent = cfg.name;
-    }
-    buildTrack(selectedTrackId);
-
-    const playerColors = [0x38d9c5, 0xff6b7a, 0xffd166, 0x8c7bff];
-    const playerNames = new Map();
-    const playerStates = new Map();
-    const playerMeshes = new Map();
-    const playerConnections = new Map();
-    const playerVehicles = new Map();
-
-    function makeKart(color, vehicleId) {
-      const root = new THREE.Group();
-      const car = VEHICLES[vehicleId] || VEHICLES.comet;
-      const paint = new THREE.MeshStandardMaterial({ color: color, metalness: 0.2, roughness: 0.32 });
-      const black = mat(0x101722, 0.88);
-      const glass = new THREE.MeshStandardMaterial({ color: 0x173b53, metalness: 0.15, roughness: 0.2 });
-      const monster = vehicleId === "monster";
-      const speedster = vehicleId === "speedster";
-      const rally = vehicleId === "rally";
-      const bodyWidth = monster ? 1.75 : speedster ? 1.2 : rally ? 1.58 : 1.45;
-      const bodyHeight = monster ? 0.58 : speedster ? 0.32 : 0.43;
-      const bodyLength = speedster ? 2.65 : 2.25;
-      const body = new THREE.Mesh(new THREE.BoxGeometry(bodyWidth, bodyHeight, bodyLength), paint);
-      body.position.y = monster ? 0.76 : speedster ? 0.43 : 0.55;
-      body.castShadow = true;
-      root.add(body);
-      const nose = new THREE.Mesh(new THREE.BoxGeometry(bodyWidth * 0.86, 0.22, speedster ? 0.98 : 0.68), paint);
-      nose.position.set(0, monster ? 0.92 : 0.72, speedster ? 1.08 : 0.89);
-      nose.castShadow = true;
-      root.add(nose);
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.45, 0.75), black);
-      seat.position.set(0, monster ? 1.13 : 0.91, -0.22);
-      root.add(seat);
-      const driver = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 10), mat(0xf0c7a2, 0.7));
-      driver.position.set(0, monster ? 1.42 : 1.18, -0.18);
-      driver.castShadow = true;
-      root.add(driver);
-      const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.39, 12, 10), paint);
-      helmet.position.set(0, monster ? 1.65 : 1.39, -0.18);
-      helmet.castShadow = true;
-      root.add(helmet);
-      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.12, 0.18), glass);
-      visor.position.set(0, helmet.position.y, 0.16);
-      root.add(visor);
-      const wheelGeo = new THREE.CylinderGeometry(car.wheel, car.wheel, monster ? 0.36 : 0.27, 12);
-      const wheelX = monster ? 0.98 : speedster ? 0.68 : 0.79;
-      const wheelY = car.wheel;
-      for (const x of [-wheelX, wheelX]) {
-        for (const z of [-0.82, 0.78]) {
-          const wheel = new THREE.Mesh(wheelGeo, black);
-          wheel.rotation.z = Math.PI / 2;
-          wheel.position.set(x, wheelY, z);
-          wheel.castShadow = true;
-          root.add(wheel);
-        }
-      }
-      const spoiler = new THREE.Mesh(new THREE.BoxGeometry(monster ? 1.55 : speedster ? 1.45 : 1.25, 0.12, 0.22), black);
-      spoiler.position.set(0, monster ? 1.13 : 0.92, -1.02);
-      root.add(spoiler);
-      if (rally || monster) {
-        const rack = new THREE.Mesh(new THREE.BoxGeometry(bodyWidth + 0.18, 0.1, 0.7), black);
-        rack.position.set(0, monster ? 1.14 : 0.93, -0.55);
-        root.add(rack);
-      }
-      root.traverse((obj) => { if (obj.isMesh) obj.receiveShadow = true; });
-      return root;
-    }
-
-    function addPlayer(id, name, colorIndex, vehicleId) {
-      const carId = VEHICLES[vehicleId] ? vehicleId : (playerVehicles.get(id) || "comet");
-      if (!playerStates.has(id)) {
-        const slot = Math.max(0, playerStates.size);
-        const angle = Math.PI / 2 + slot * 0.055;
-        const rx = trackConfig.rx, rz = rx * trackConfig.ratio;
-        const x = Math.cos(angle) * rx;
-        const z = Math.sin(angle) * rz;
-        const dx = -rx * Math.sin(angle);
-        const dz = rz * Math.cos(angle);
-        const yaw = Math.atan2(dx, dz);
-        playerStates.set(id, { x: x, z: z, yaw: yaw, speed: 0, laps: 0, progress: 0, lastAngle: angle, finished: false, boostUntil: 0, boostCharges: 3, boostHeld: false });
-      }
-      playerNames.set(id, name || "Racer");
-      if (vehicleId) playerVehicles.set(id, carId);
-      else if (!playerVehicles.has(id)) playerVehicles.set(id, "comet");
-      if (!playerMeshes.has(id)) {
-        const color = id === network.localId ? VEHICLES[playerVehicles.get(id)].color : playerColors[colorIndex % playerColors.length];
-        const mesh = makeKart(color, playerVehicles.get(id));
-        scene.add(mesh);
-        playerMeshes.set(id, mesh);
-      }
-      updateRoomPlayers();
-    }
-
-    function removePlayer(id) {
-      playerStates.delete(id);
-      playerNames.delete(id);
-      playerVehicles.delete(id);
-      const mesh = playerMeshes.get(id);
-      if (mesh) {
-        scene.remove(mesh);
-        mesh.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
-        playerMeshes.delete(id);
-      }
-      updateRoomPlayers();
-    }
-
-    const network = {
-      peer: null,
-      role: "solo",
-      localId: "local",
-      hostId: null,
-      hostConnection: null,
-      isReady: false,
-      nextPlayer: 1,
-      started: false,
-      sendTimer: 0
-    };
-
-    let gameRunning = false;
-    let raceStartedAt = 0;
-    let raceTime = 0;
-    let lastFrame = performance.now();
-    let localName = "Racer";
-    let localBoostReady = true;
-    const controls = { left: false, right: false, gas: false, brake: false, boost: false };
-
-    function setStatus(message) { $("networkStatus").textContent = message; }
-    function setConnection(text, good) {
-      connectionPill.textContent = (good ? "● " : "○ ") + text;
-      connectionPill.style.color = good ? "#66e7d4" : "#ffcf74";
-    }
-    function safeSend(conn, data) {
-      try { if (conn && conn.open) conn.send(data); } catch (error) { console.warn("Network send failed", error); }
-    }
-    function roomRoster() {
-      return Array.from(playerStates.keys()).map((id) => ({ id: id, name: playerNames.get(id) || "Racer", carId: playerVehicles.get(id) || "comet", color: Math.max(0, Array.from(playerStates.keys()).indexOf(id)) }));
-    }
-    function updateRoomPlayers() {
-      if (!playerStates.size) return;
-      const names = Array.from(playerNames.values());
-      $("roomPlayers").textContent = names.length + " / 4 racers: " + names.join(", ");
-    }
-    function resetNetwork() {
-      if (network.peer && !network.peer.destroyed) network.peer.destroy();
-      network.peer = null;
-      network.role = "solo";
-      network.localId = "local";
-      network.hostId = null;
-      network.hostConnection = null;
-      network.isReady = false;
-      network.started = false;
-      network.nextPlayer = 1;
-      playerConnections.clear();
-      for (const id of Array.from(playerStates.keys())) removePlayer(id);
-      setConnection("SOLO READY", true);
-    }
-    function broadcastHost(data) {
-      playerConnections.forEach((conn) => safeSend(conn, data));
-    }
-    function startForEveryone() {
-      if (network.role === "host") broadcastHost({ type: "start", trackId: selectedTrackId });
-      beginRace();
-      $("roomBox").style.display = "none";
-    }
-    function handleHostMessage(data, conn) {
-      if (!data || typeof data !== "object") return;
-      if (data.type === "join") {
-        if (playerConnections.size >= 3) {
-          safeSend(conn, { type: "full" });
-          return;
-        }
-        const id = "p" + network.nextPlayer++;
-        const name = String(data.name || "Racer").slice(0, 16);
-        playerConnections.set(id, conn);
-        addPlayer(id, name, playerStates.size, data.carId);
-        safeSend(conn, { type: "welcome", id: id, roster: roomRoster(), hostId: network.localId });
-        broadcastHost({ type: "roster", roster: roomRoster() });
-        setStatus(name + " is de kamer gejoined.");
-        conn.on("close", () => {
-          playerConnections.delete(id);
-          removePlayer(id);
-          broadcastHost({ type: "roster", roster: roomRoster() });
-        });
-        return;
-      }
-      if (data.type === "state" && data.id && playerConnections.size) {
-        const id = String(data.id);
-        if (!playerConnections.has(id)) return;
-        const state = playerStates.get(id);
-        if (!state) return;
-        state.x = Number(data.x) || 0;
-        state.z = Number(data.z) || 0;
-        state.yaw = Number(data.yaw) || 0;
-        state.speed = Math.max(0, Math.min(30, Number(data.speed) || 0));
-        state.laps = Math.max(0, Math.min(3, Number(data.laps) || 0));
-        state.finished = !!data.finished;
-        if (state.finished && gameRunning) endRace();
-        broadcastHost({ type: "snapshot", states: Array.from(playerStates.entries()).map(([pid, p]) => ({ id: pid, x: p.x, z: p.z, yaw: p.yaw, speed: p.speed, laps: p.laps, finished: p.finished })) });
-      }
-    }
-    function createRoom() {
-      if (!window.Peer) {
-        setStatus("PeerJS kon niet laden. Controleer of de CDN bereikbaar is.");
-        return;
-      }
-      resetNetwork();
-      selectedTrackId = $("trackSelect").value;
-      selectedVehicleId = $("carSelect").value;
-      buildTrack(selectedTrackId);
-      localName = $("playerName").value.trim().slice(0, 16) || "Racer";
-      network.role = "host";
-      network.peer = new Peer();
-      setStatus("Online kamer wordt aangemaakt…");
-      $("roomBox").style.display = "block";
-      $("roomCode").textContent = "Verbinden…";
-      $("startOnlineButton").disabled = true;
-      network.peer.on("open", (id) => {
-        network.localId = id;
-        $("roomCode").textContent = id;
-        $("startOnlineButton").disabled = false;
-        addPlayer(id, localName, 0, selectedVehicleId);
-        setConnection("ROOM READY", true);
-        setStatus("Kamer klaar. Deel de code met maximaal 3 vrienden.");
-      });
-      network.peer.on("connection", (conn) => {
-        conn.on("data", (data) => handleHostMessage(data, conn));
-        conn.on("error", () => setStatus("Een speler is verbroken."));
-      });
-      network.peer.on("error", (error) => {
-        setStatus("Multiplayerfout: " + (error.type || "verbinding"));
-        setConnection("NETWORK ERROR", false);
-      });
-    }
-    function joinRoom() {
-      if (!window.Peer) {
-        setStatus("PeerJS kon niet laden. Controleer of de CDN bereikbaar is.");
-        return;
-      }
-      const room = $("joinCode").value.trim();
-      if (!room) {
-        setStatus("Vul eerst een kamercode in.");
-        return;
-      }
-      resetNetwork();
-      selectedVehicleId = $("carSelect").value;
-      localName = $("playerName").value.trim().slice(0, 16) || "Racer";
-      network.role = "guest";
-      network.hostId = room;
-      network.peer = new Peer();
-      setStatus("Verbinden met de host…");
-      network.peer.on("open", () => {
-        const conn = network.peer.connect(room, { reliable: true });
-        network.hostConnection = conn;
-        conn.on("open", () => {
-          safeSend(conn, { type: "join", name: localName, carId: selectedVehicleId });
-          setStatus("Verbonden. Wachten tot de host de race start…");
-          setConnection("CONNECTED", true);
-        });
-        conn.on("data", (data) => {
-          if (!data || typeof data !== "object") return;
-          if (data.type === "welcome") {
-            network.localId = data.id;
-            applyRoster(data.roster);
-            addPlayer(network.localId, localName, playerStates.size, selectedVehicleId);
-            $("roomBox").style.display = "block";
-            $("roomCode").textContent = "Joined: " + room;
-            $("startOnlineButton").classList.add("hidden");
-            $("roomPlayers").textContent = "Verbonden met host. Wachten op start…";
-          } else if (data.type === "roster") {
-            applyRoster(data.roster);
-          } else if (data.type === "snapshot") {
-            applySnapshot(data.states);
-          } else if (data.type === "start") {
-            if (data.trackId && TRACKS[data.trackId]) buildTrack(data.trackId);
-            beginRace(data.trackId);
-            $("roomBox").style.display = "none";
-          } else if (data.type === "finish") {
-            endRace();
-          } else if (data.type === "full") {
-            setStatus("Deze kamer zit vol (maximaal 4 racers).");
-            setConnection("ROOM FULL", false);
-          }
-        });
-        conn.on("close", () => {
-          setStatus("De verbinding met de host is verbroken.");
-          setConnection("DISCONNECTED", false);
-        });
-        conn.on("error", () => {
-          setStatus("Kon niet verbinden. Controleer de code en probeer opnieuw.");
-          setConnection("CONNECTION FAILED", false);
-        });
-      });
-      network.peer.on("error", (error) => {
-        setStatus("Multiplayerfout: " + (error.type || "verbinding"));
-        setConnection("NETWORK ERROR", false);
-      });
-    }
-    function applyRoster(roster) {
-      if (!Array.isArray(roster)) return;
-      const keep = new Set(roster.map((p) => p.id));
-      for (const id of Array.from(playerStates.keys())) if (!keep.has(id) && id !== network.localId) removePlayer(id);
-      roster.forEach((p, index) => {
-        if (p.id !== network.localId) addPlayer(p.id, p.name, index, p.carId);
-      });
-      updateRoomPlayers();
-    }
-    function applySnapshot(states) {
-      if (!Array.isArray(states)) return;
-      states.forEach((s) => {
-        if (!s || s.id === network.localId) return;
-        if (!playerStates.has(s.id)) addPlayer(s.id, playerNames.get(s.id) || "Racer", playerStates.size);
-        const p = playerStates.get(s.id);
-        if (!p) return;
-        p.targetX = Number(s.x) || 0;
-        p.targetZ = Number(s.z) || 0;
-        p.targetYaw = Number(s.yaw) || 0;
-        p.speed = Number(s.speed) || 0;
-        p.laps = Number(s.laps) || 0;
-        p.finished = !!s.finished;
-      });
-    }
-
-    function spawnLocal() {
-      const id = network.localId;
-      addPlayer(id, localName, Math.max(0, Array.from(playerStates.keys()).indexOf(id)));
-      const p = playerStates.get(id);
-      p.speed = 0;
-      p.laps = 0;
-      p.progress = 0;
-      p.finished = false;
-      p.boostUntil = 0;
-      p.targetX = undefined;
-      p.targetZ = undefined;
-      const slot = Math.max(0, Array.from(playerStates.keys()).indexOf(id));
-      const angle = Math.PI / 2 + slot * 0.055;
-      const rx = trackConfig.rx, rz = rx * trackConfig.ratio;
-      p.x = Math.cos(angle) * rx;
-      p.z = Math.sin(angle) * rz;
-      p.yaw = Math.atan2(-rx * Math.sin(angle), rz * Math.cos(angle));
-      p.lastAngle = angle;
-      p.boostCharges = 3;
-      p.boostHeld = false;
-    }
-    function addBotOpponents() {
-      if (network.role !== "solo") return;
-      const bots = [
-        { id: "bot1", name: "Nova", car: "speedster", angle: Math.PI / 2 + 0.35, speed: 14.1 },
-        { id: "bot2", name: "Rex", car: "monster", angle: Math.PI / 2 + 0.72, speed: 12.7 },
-        { id: "bot3", name: "Mika", car: "rally", angle: Math.PI / 2 + 1.05, speed: 13.5 }
-      ];
-      bots.forEach((bot, index) => {
-        addPlayer(bot.id, bot.name, index + 1, bot.car);
-        const p = playerStates.get(bot.id);
-        const rx = trackConfig.rx, rz = rx * trackConfig.ratio;
-        p.botAngle = bot.angle;
-        p.botSpeed = bot.speed;
-        p.x = Math.cos(bot.angle) * rx;
-        p.z = Math.sin(bot.angle) * rz;
-        p.yaw = Math.atan2(-rx * Math.sin(bot.angle), rz * Math.cos(bot.angle));
-        p.progress = 0;
-        p.lastAngle = bot.angle;
-        p.laps = 0;
-        p.finished = false;
-      });
-    }
-    function updateBots(dt) {
-      if (!gameRunning || performance.now() < raceStartedAt || network.role !== "solo") return;
-      const rx = trackConfig.rx, rz = rx * trackConfig.ratio;
-      playerStates.forEach((p, id) => {
-        if (!id.startsWith("bot") || p.finished) return;
-        const before = p.botAngle;
-        const arc = Math.sqrt((rx * Math.sin(before)) ** 2 + (rz * Math.cos(before)) ** 2);
-        const delta = (p.botSpeed / Math.max(1, arc)) * dt;
-        p.botAngle += delta;
-        p.progress += delta;
-        p.x = Math.cos(p.botAngle) * rx;
-        p.z = Math.sin(p.botAngle) * rz;
-        p.yaw = Math.atan2(-rx * Math.sin(p.botAngle), rz * Math.cos(p.botAngle));
-        p.speed = p.botSpeed;
-        if (p.progress >= Math.PI * 2) {
-          p.progress -= Math.PI * 2;
-          p.laps += 1;
-          if (p.laps >= 3) {
-            p.finished = true;
-            endRace();
-          }
-        }
-      });
-    }
-
-    function beginRace(trackId) {
-      if (trackId && TRACKS[trackId] && trackId !== selectedTrackId) buildTrack(trackId);
-      if (gameRunning) return;
-      if (!playerStates.has(network.localId)) addPlayer(network.localId, localName, playerStates.size, selectedVehicleId);
-      spawnLocal();
-      if (network.role === "solo" && !playerStates.has("bot1")) addBotOpponents();
-      menuScreen.classList.add("hidden");
-      finishPanel.classList.add("hidden");
-      hud.classList.remove("hidden");
-      gameRunning = true;
-      network.started = true;
-      raceStartedAt = performance.now() + 3200;
-      raceTime = 0;
-      countdown.textContent = "3";
-      setConnection(network.role === "solo" ? "SOLO RACE" : "MULTIPLAYER LIVE", true);
-      raceStatus.textContent = "🌍 " + trackConfig.name + " · eerste naar 3 rondes";
-    }
-    function endRace() {
-      gameRunning = false;
-      countdown.textContent = "";
-      const local = playerStates.get(network.localId);
-      const places = Array.from(playerStates.entries()).sort((a, b) => (b[1].laps * 1000 + (b[1].progress || 0)) - (a[1].laps * 1000 + (a[1].progress || 0)));
-      const place = Math.max(1, places.findIndex((entry) => entry[0] === network.localId) + 1);
-      $("finishTitle").textContent = place === 1 ? "🏆 GEWONNEN!" : "FINISH!";
-      $("finishText").textContent = "Je eindigde op plek " + place + " van " + places.length + ".";
-      finishPanel.classList.remove("hidden");
-      hud.classList.add("hidden");
-      if (network.role === "host") broadcastHost({ type: "finish" });
-    }
-
-    function resetRace() {
-      for (const id of Array.from(playerStates.keys())) removePlayer(id);
-      playerStates.clear();
-      playerNames.clear();
-      playerVehicles.clear();
-      if (network.role === "host") {
-        addPlayer(network.localId, localName, 0, selectedVehicleId);
-        broadcastHost({ type: "roster", roster: roomRoster() });
-      } else if (network.role === "guest") {
-        addPlayer(network.localId, localName, 0, selectedVehicleId);
-      } else {
-        network.localId = "local";
-        addPlayer("local", localName, 0, selectedVehicleId);
-      }
-      beginRace();
-    }
-
-    function collectPickups(p, now) {
-      pickupObjects.forEach((pickup) => {
-        if (!pickup.active && now >= pickup.respawnAt) {
-          pickup.active = true;
-          pickup.group.visible = true;
-        }
-        if (!pickup.active) return;
-        const dx = p.x - pickup.x, dz = p.z - pickup.z;
-        if (dx * dx + dz * dz < 4.2) {
-          pickup.active = false;
-          pickup.group.visible = false;
-          pickup.respawnAt = now + 9000;
-          p.boostCharges = Math.min(5, (p.boostCharges || 0) + 1);
-          p.pickupFlashUntil = now + 1200;
-          $("boostValue").textContent = String(p.boostCharges);
-          raceStatus.textContent = "⚡ BOOST OPGEPAKT!";
-        }
-      });
-    }
-    function updatePickups(now) {
-      pickupObjects.forEach((pickup) => {
-        if (pickup.active) {
-          pickup.group.position.y = 1 + Math.sin(now * 0.003 + pickup.phase) * 0.23;
-          pickup.group.rotation.y += 0.018;
-        }
-      });
-    }
-
-    function trackAngle(x, z) {
-      return Math.atan2(z / (trackConfig.rx * trackConfig.ratio), x / trackConfig.rx);
-    }
-    function updateLocal(dt, now) {
-      const p = playerStates.get(network.localId);
-      if (!p || now < raceStartedAt) return;
-      const accelerating = controls.gas || keys.has("ArrowUp") || keys.has("KeyW");
-      const braking = controls.brake || keys.has("ArrowDown") || keys.has("KeyS");
-      const left = controls.left || keys.has("ArrowLeft") || keys.has("KeyA");
-      const right = controls.right || keys.has("ArrowRight") || keys.has("KeyD");
-      const boosting = controls.boost || keys.has("ShiftLeft") || keys.has("ShiftRight") || keys.has("Space");
-      const car = VEHICLES[playerVehicles.get(network.localId)] || VEHICLES.comet;
-      if (accelerating) p.speed += car.accel * dt;
-      else p.speed -= 5.4 * dt;
-      if (braking) p.speed -= 20 * dt;
-      p.speed = THREE.MathUtils.clamp(p.speed, -4.5, boosting ? car.maxSpeed + 5 : car.maxSpeed);
-      if (boosting && !p.boostHeld && (p.boostCharges || 0) > 0) {
-        p.boostCharges -= 1;
-        p.boostUntil = now + 1350;
-      }
-      p.boostHeld = boosting;
-      const isBoosting = p.boostUntil > now;
-      $("boostValue").textContent = String(p.boostCharges || 0);
-      collectPickups(p, now);
-      if (isBoosting) p.speed = Math.min(car.maxSpeed + 6, p.speed + 14 * dt);
-      const steer = (left ? 1 : 0) - (right ? 1 : 0);
-      const grip = Math.min(1, Math.abs(p.speed) / 5);
-      p.yaw += steer * car.steer * grip * dt * (p.speed < 0 ? -1 : 1);
-      p.x += Math.sin(p.yaw) * p.speed * dt;
-      p.z += Math.cos(p.yaw) * p.speed * dt;
-      const radius = Math.sqrt((p.x / trackConfig.rx) ** 2 + (p.z / (trackConfig.rx * trackConfig.ratio)) ** 2);
-      if (radius < 0.69 || radius > 1.31) {
-        p.speed *= Math.max(0, 1 - 2.6 * dt);
-        if (radius > 1.42) {
-          p.x *= 0.998;
-          p.z *= 0.998;
-        }
-      } else if (!accelerating) {
-        p.speed *= Math.pow(0.992, dt * 60);
-      }
-      const angle = trackAngle(p.x, p.z);
-      let delta = angle - p.lastAngle;
-      if (delta < -Math.PI) delta += Math.PI * 2;
-      if (delta > Math.PI) delta -= Math.PI * 2;
-      if (Math.abs(delta) < 0.4 && p.speed > 2 && radius > 0.70 && radius < 1.30) p.progress += Math.max(0, delta);
-      p.lastAngle = angle;
-      if (p.progress >= Math.PI * 2 && !p.finished) {
-        p.progress -= Math.PI * 2;
-        p.laps += 1;
-        if (p.laps >= 3) {
-          p.finished = true;
-          endRace();
-        }
-      }
-      $("boostValue").textContent = String(p.boostCharges || 0);
-      $("speedValue").textContent = String(Math.max(0, Math.round(Math.abs(p.speed) * 5.2)));
-      $("lapValue").textContent = Math.min(3, p.laps + 1) + " / 3";
-    }
-
-    const keys = new Set();
-    window.addEventListener("keydown", (event) => {
-      if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(event.code)) event.preventDefault();
-      keys.add(event.code);
-    }, { passive: false });
-    window.addEventListener("keyup", (event) => keys.delete(event.code));
-    window.addEventListener("blur", () => {
-      keys.clear();
-      Object.keys(controls).forEach((key) => controls[key] = false);
-      document.querySelectorAll(".touch-btn").forEach((button) => button.classList.remove("active"));
-    });
-    document.querySelectorAll("[data-control]").forEach((button) => {
-      const control = button.dataset.control;
-      const down = (event) => { event.preventDefault(); controls[control] = true; button.classList.add("active"); };
-      const up = (event) => { event.preventDefault(); controls[control] = false; button.classList.remove("active"); };
-      button.addEventListener("pointerdown", down);
-      button.addEventListener("pointerup", up);
-      button.addEventListener("pointercancel", up);
-      button.addEventListener("pointerleave", up);
-      button.addEventListener("contextmenu", (event) => event.preventDefault());
-    });
-
-    function refreshLoadoutNotes() {
-      const track = TRACKS[$("trackSelect").value] || TRACKS.forest;
-      const car = VEHICLES[$("carSelect").value] || VEHICLES.comet;
-      $("trackNote").textContent = track.note;
-      $("carNote").textContent = car.note;
-    }
-    $("trackSelect").addEventListener("change", () => {
-      selectedTrackId = $("trackSelect").value;
-      buildTrack(selectedTrackId);
-      refreshLoadoutNotes();
-    });
-    $("carSelect").addEventListener("change", () => {
-      selectedVehicleId = $("carSelect").value;
-      refreshLoadoutNotes();
-    });
-    refreshLoadoutNotes();
-
-    $("soloButton").addEventListener("click", () => {
-      resetNetwork();
-      localName = $("playerName").value.trim().slice(0, 16) || "Racer";
-      selectedTrackId = $("trackSelect").value;
-      selectedVehicleId = $("carSelect").value;
-      buildTrack(selectedTrackId);
-      network.localId = "local";
-      addPlayer("local", localName, 0, selectedVehicleId);
-      beginRace(selectedTrackId);
-    });
-    $("createRoomButton").addEventListener("click", createRoom);
-    $("showJoinButton").addEventListener("click", () => $("joinArea").classList.toggle("hidden"));
-    $("joinRoomButton").addEventListener("click", joinRoom);
-    $("startOnlineButton").addEventListener("click", () => {
-      if (network.role !== "host") return;
-      startForEveryone();
-    });
-    $("copyCodeButton").addEventListener("click", async () => {
-      const code = $("roomCode").textContent;
-      try {
-        await navigator.clipboard.writeText(code);
-        $("copyCodeButton").textContent = "Gekopieerd!";
-      } catch {
-        $("copyCodeButton").textContent = "Selecteer code";
-      }
-    });
-    $("raceAgainButton").addEventListener("click", () => {
-      finishPanel.classList.add("hidden");
-      resetRace();
-    });
-    $("backMenuButton").addEventListener("click", () => {
-      finishPanel.classList.add("hidden");
-      gameRunning = false;
-      hud.classList.add("hidden");
-      menuScreen.classList.remove("hidden");
-      countdown.textContent = "";
-      resetNetwork();
-      setStatus("Klaar voor de volgende race.");
-    });
-
-    function renderPlayers(dt) {
-      playerMeshes.forEach((mesh, id) => {
-        const p = playerStates.get(id);
-        if (!p) return;
-        if (id !== network.localId && p.targetX !== undefined) {
-          const blend = Math.min(1, dt * 12);
-          p.x += (p.targetX - p.x) * blend;
-          p.z += (p.targetZ - p.z) * blend;
-          let yawDiff = p.targetYaw - p.yaw;
-          while (yawDiff > Math.PI) yawDiff -= Math.PI * 2;
-          while (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
-          p.yaw += yawDiff * blend;
-        }
-        mesh.position.set(p.x, 0.03 + (id === network.localId && p.boostUntil > performance.now() ? 0.09 : 0), p.z);
-        mesh.rotation.y = p.yaw;
-        const wheelSpin = p.speed * dt * 1.7;
-        mesh.children.forEach((child) => {
-          if (child.geometry && child.geometry.type === "CylinderGeometry") child.rotation.x += wheelSpin;
-        });
-      });
-    }
-    function updateCamera(dt) {
-      const local = playerStates.get(network.localId);
-      if (!local) return;
-      const back = 9.5;
-      const desired = new THREE.Vector3(
-        local.x - Math.sin(local.yaw) * back,
-        9.5,
-        local.z - Math.cos(local.yaw) * back
-      );
-      camera.position.lerp(desired, Math.min(1, dt * 4.2));
-      camera.lookAt(local.x + Math.sin(local.yaw) * 3, 0.5, local.z + Math.cos(local.yaw) * 3);
-    }
-    function updateHud() {
-      const count = Math.max(1, playerStates.size);
-      const sorted = Array.from(playerStates.entries()).sort((a, b) => {
-        const scoreA = a[1].laps * 1000 + (a[1].progress || 0);
-        const scoreB = b[1].laps * 1000 + (b[1].progress || 0);
-        return scoreB - scoreA;
-      });
-      const position = Math.max(1, sorted.findIndex((entry) => entry[0] === network.localId) + 1);
-      $("positionValue").textContent = position + " / " + count;
-    }
-
-    function animate(now) {
-      requestAnimationFrame(animate);
-      const dt = Math.min(0.035, Math.max(0.001, (now - lastFrame) / 1000));
-      lastFrame = now;
-      if (gameRunning) {
-        if (now < raceStartedAt) {
-          const remain = Math.ceil((raceStartedAt - now) / 1000);
-          countdown.textContent = remain > 0 ? String(remain) : "GO!";
-        } else {
-          countdown.textContent = "";
-          raceTime += dt;
-          updateLocal(dt, now);
-          updateBots(dt);
-          if (network.role === "guest" && network.hostConnection && now - network.sendTimer > 50) {
-            const p = playerStates.get(network.localId);
-            if (p) safeSend(network.hostConnection, { type: "state", id: network.localId, x: p.x, z: p.z, yaw: p.yaw, speed: p.speed, laps: p.laps, finished: p.finished });
-            network.sendTimer = now;
-          }
-          if (network.role === "host" && now - network.sendTimer > 50) {
-            broadcastHost({ type: "snapshot", states: Array.from(playerStates.entries()).map(([id, p]) => ({ id: id, x: p.x, z: p.z, yaw: p.yaw, speed: p.speed, laps: p.laps, finished: p.finished })) });
-            network.sendTimer = now;
-          }
-          updateHud();
-          if (raceTime > 240) endRace();
-        }
-        updateCamera(dt);
-      } else {
-        const t = now * 0.00015;
-        camera.position.lerp(new THREE.Vector3(Math.cos(t) * 36, 34, Math.sin(t) * 36), 0.012);
-        camera.lookAt(0, 0, 0);
-      }
-      updatePickups(now);
-      renderPlayers(dt);
-      renderer.render(scene, camera);
-    }
-    requestAnimationFrame(animate);
-
-    window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
-    });
-
-    setTimeout(() => {
-      addPlayer("local", "Racer", 0, "comet");
-      playerStates.clear();
-      playerNames.clear();
-      const mesh = playerMeshes.get("local");
-      if (mesh) scene.remove(mesh);
-      playerMeshes.clear();
-    }, 0);
-    setStatus("Solo spelen werkt zonder account. Maak een kamer voor multiplayer.");
-  </script>
+  <div class="roomBox" id="roomBox"><div class="fieldLabel">Deel deze roomcode met vrienden</div><div class="roomCode" id="roomCode">Verbinden…</div><div class="status" id="roomPlayers">Wachten op spelers…</div><button class="btn full" id="startOnline">START BATTLE</button></div>
+  <div class="status" id="status">Solo spelen start met zes computertegenstanders.</div>
+  <div class="fineprint">Originele browsergame met eigen 3D-karts en arena's; geen Smash Karts-code, modellen of merkmateriaal. Multiplayer gebruikt PeerJS/WebRTC en kan door netwerkregels worden geblokkeerd.</div>
+ </main>
+</div>
+<div class="mobileControls" id="mobileControls">
+ <div class="touchGroup"><button class="touch" data-key="left">◀</button><button class="touch" data-key="right">▶</button></div>
+ <div class="touchGroup"><button class="touch boost" data-key="boost">⚡</button><button class="touch fire" data-key="fire">FIRE</button><button class="touch" data-key="gas">▲</button></div>
+</div>
+<div class="finish hidden" id="finish">
+ <div class="eyebrow">BATTLE OVER</div><h2 id="finishTitle">🏆 WINNER!</h2><p id="finishText">Top van de arena.</p><div id="finalBoard" style="text-align:left;margin:12px 0"></div>
+ <button class="btn full" id="playAgain">REMATCH</button><button class="btn secondary full" id="backMenu">TERUG NAAR MENU</button>
+</div>
+<script type="module">
+import * as THREE from "three";
+const $=id=>document.getElementById(id);
+const canvas=$("game");
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x84bfe0);
+scene.fog=new THREE.Fog(0x84bfe0,70,145);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,240);
+camera.position.set(0,20,30);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.1;
+const hemi=new THREE.HemisphereLight(0xe4f6ff,0x596477,2.1);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff5dc,2.3);sun.position.set(-32,50,24);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-60;sun.shadow.camera.right=60;sun.shadow.camera.top=60;sun.shadow.camera.bottom=-60;scene.add(sun);
+const fill=new THREE.DirectionalLight(0x56baff,.7);fill.position.set(30,18,-30);scene.add(fill);
+const mat=(color,roughness=.72,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const ARENAS={
+ ruins:{name:"Ruined Citadel",sky:0x9bc8de,fog:0x93b6c8,ground:0x718a68,wall:0x85745e,road:0x9c8b72,accent:0xe5bd78,theme:"ruins"},
+ island:{name:"Palm Brawl Bay",sky:0x6bd6ef,fog:0x63c7df,ground:0xd9c38b,wall:0x9a8057,road:0xe2cc9c,accent:0x37b8c5,theme:"island"},
+ neon:{name:"Neon Grid",sky:0x141739,fog:0x252b57,ground:0x202c48,wall:0x38456f,road:0x29354f,accent:0x44f0de,theme:"neon"},
+ frost:{name:"Frost Yard",sky:0xaddcf0,fog:0xb8deed,ground:0xddebf0,wall:0x718d9e,road:0xa9d0df,accent:0xffffff,theme:"frost"}
+};
+const CARS={
+ comet:{name:"Comet",color:0x27dcd5,max:21,accel:23,steer:2.9,hp:100,scale:1},
+ speedster:{name:"Speedster",color:0xf94d64,max:25,accel:25,steer:2.45,hp:90,scale:.95},
+ rally:{name:"Rally",color:0xffc64a,max:22,accel:22,steer:3.45,hp:110,scale:1.03},
+ monster:{name:"Monster",color:0x9b68f5,max:19,accel:26,steer:2.2,hp:135,scale:1.13}
+};
+const WEAPONS={
+ rocket:{name:"Homing Rocket",icon:"🚀",ammo:5,hint:"Spatie / FIRE · volgt doelwit"},
+ machine:{name:"Machine Gun",icon:"🔫",ammo:55,hint:"Spatie / FIRE · snelvuur"},
+ mine:{name:"Spiky Mine",icon:"💣",ammo:3,hint:"Spatie / FIRE · laat achter je"},
+ shield:{name:"Star Shield",icon:"⭐",ammo:1,hint:"Spatie / FIRE · tijdelijk schild"},
+ grenade:{name:"Lobber Grenade",icon:"🟢",ammo:4,hint:"Spatie / FIRE · stuitert vooruit"}
+};
+const world=new THREE.Group();scene.add(world);
+let arenaId="ruins",carId="comet",arenaData=ARENAS[arenaId];
+const colliders=[],ramps=[],itemBoxes=[],projectiles=[],mines=[],particles=[];
+const players=new Map(),meshes=new Map(),healthSprites=new Map(),connections=new Map();
+const keys=new Set(),touch={left:false,right:false,gas:false,brake:false,fire:false,boost:false};
+let gameRunning=false,localId="local",localName="Racer",timeLeft=180,lastTick=performance.now(),fireCooldown=0,cameraShake=0,lastSync=0;
+let peer=null,role="solo",hostConnection=null,guestCount=0,netStartAt=0,roundEnded=false;
+const MAP_SIZE=52,HALF=MAP_SIZE/2;
+function clearGroup(g){while(g.children.length){const c=g.children.pop();c.parent=null;c.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});}}
+function addBlock(group,x,y,z,w,h,d,color,collide=true,opts={}){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,.82,opts.metalness||0));
+ mesh.position.set(x,y+h/2,z);mesh.castShadow=true;mesh.receiveShadow=true;
+ if(opts.rotation)mesh.rotation.y=opts.rotation;
+ group.add(mesh);
+ if(collide)colliders.push({x,z,r:Math.max(w,d)*.58,halfX:w/2,halfZ:d/2,yMax:h+1,shape:"box"});
+ return mesh;
+}
+function addTree(group,x,z,scale,snow=false){
+ const t=new THREE.Mesh(new THREE.CylinderGeometry(.16,.23,1.5,7),mat(0x76513d));t.position.set(x,.75,z);t.castShadow=true;group.add(t);
+ for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.05-i*.17,1.9,7),mat(snow?0xf0fbff:[0x226a4b,0x328354,0x438e59][i]));c.position.set(x,1.45+i*.72,z);c.castShadow=true;group.add(c);}
+}
+function addPalm(group,x,z){
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,4,7),mat(0x8e633d));trunk.position.set(x,2,z);trunk.rotation.z=.12;group.add(trunk);
+ for(let i=0;i<6;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.42,3.8,5),mat(0x2d945c));leaf.position.set(x+Math.cos(i*Math.PI/3)*1.25,4.2,z+Math.sin(i*Math.PI/3)*1.25);leaf.rotation.z=Math.PI/2;leaf.rotation.y=i*Math.PI/3;group.add(leaf);}
+}
+function addNeonTower(group,x,z,h,color){
+ const base=new THREE.Mesh(new THREE.BoxGeometry(3.2,h,3.2),mat(0x202d50,.6,.25));base.position.set(x,h/2,z);base.castShadow=true;group.add(base);
+ const glow=new THREE.Mesh(new THREE.BoxGeometry(3.28,.22,3.28),new THREE.MeshBasicMaterial({color}));glow.position.set(x,h-1,z);group.add(glow);
+ for(let y=1;y<h-1;y+=1.7){const win=new THREE.Mesh(new THREE.BoxGeometry(3.25,.12,.42),new THREE.MeshBasicMaterial({color}));win.position.set(x,y,z+1.62);group.add(win);}
+}
+function addRamp(group,x,z,rotation,color){
+ const ramp=new THREE.Mesh(new THREE.BoxGeometry(9,1,7),mat(color,.55));ramp.position.set(x,.65,z);ramp.rotation.z=-.20;ramp.rotation.y=rotation;ramp.castShadow=true;ramp.receiveShadow=true;group.add(ramp);
+ const stripe=new THREE.Mesh(new THREE.BoxGeometry(7.8,.05,.22),mat(0xffe6a3,.3));stripe.position.set(x,.98,z);stripe.rotation.y=rotation;group.add(stripe);
+ ramps.push({x,z,r:5.8});
+}
+function buildArena(id){
+ arenaId=ARENAS[id]?id:"ruins";arenaData=ARENAS[arenaId];
+ clearGroup(world);colliders.length=0;ramps.length=0;itemBoxes.forEach(b=>world.remove(b.mesh));itemBoxes.length=0;
+ scene.background.setHex(arenaData.sky);scene.fog.color.setHex(arenaData.fog);hemi.groundColor.setHex(arenaData.ground);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(150,150),mat(arenaData.ground));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;world.add(floor);
+ const gridColor=arenaId==="neon"?0x556ca4:0xffffff;
+ for(let i=-50;i<=50;i+=5){const p1=new THREE.Vector3(i,.015,-50),p2=new THREE.Vector3(i,.015,50);const p3=new THREE.Vector3(-50,.015,i),p4=new THREE.Vector3(50,.015,i);world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p1,p2]),new THREE.LineBasicMaterial({color:gridColor,transparent:true,opacity:.11})));world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p3,p4]),new THREE.LineBasicMaterial({color:gridColor,transparent:true,opacity:.11})));}
+ const wall=arenaData.wall;
+ addBlock(world,0,0,-HALF,MAP_SIZE,7,2,wall,true);addBlock(world,0,0,HALF,MAP_SIZE,7,2,wall,true);addBlock(world,-HALF,0,0,2,7,MAP_SIZE,wall,true);addBlock(world,HALF,0,0,2,7,MAP_SIZE,wall,true);
+ const accentMat=new THREE.MeshBasicMaterial({color:arenaData.accent});
+ for(const x of [-21,-7,7,21]){const strip=new THREE.Mesh(new THREE.BoxGeometry(.35,.15,.4),accentMat);strip.position.set(x,.6,-HALF+1.1);world.add(strip);}
+ if(arenaId==="ruins"){
+  for(const [x,z,w,h,d] of [[-19,-16,8,7,5],[18,-18,7,10,6],[-20,17,7,8,6],[19,17,8,6,6],[-2,-21,9,5,4],[2,21,10,7,4]])addBlock(world,x,0,z,w,h,d,wall,true);
+  for(const [x,z] of [[-11,4],[12,-5],[-5,15],[7,10],[-14,-10],[14,12]]){addBlock(world,x,0,z,3.4,4,3.4,0xb49b77,true);const cap=new THREE.Mesh(new THREE.ConeGeometry(2.5,1.4,4),mat(0xd0b184));cap.position.set(x,4.8,z);cap.rotation.y=Math.PI/4;world.add(cap);}
+  addRamp(world,-8,-4,.4,0xc9a66f);addRamp(world,10,7,-.5,0xc9a66f);
+  for(let i=0;i<16;i++){const x=(Math.random()-.5)*95,z=(Math.random()-.5)*95;if(Math.abs(x)>28||Math.abs(z)>28)addTree(world,x,z,.8);}
+ }else if(arenaId==="island"){
+  for(let i=0;i<22;i++){const a=i/22*Math.PI*2,r=35;addPalm(world,Math.cos(a)*r,Math.sin(a)*r);}
+  for(const [x,z] of [[-16,-11],[16,-12],[-17,14],[16,15],[0,-19],[0,20]]){const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(3.6,0),mat(0x8b8068));rock.position.set(x,2,z);rock.scale.y=.7;rock.castShadow=true;world.add(rock);colliders.push({x,z,r:3.2,shape:"circle"});}
+  for(const [x,z] of [[-10,0],[11,1]])addRamp(world,x,z,x>0?-.3:.3,0xdeb879);
+  for(const [x,z] of [[-27,0],[27,0],[0,-26],[0,26]]){const pier=addBlock(world,x,0,z,9,1.4,7,0x916a45,true);for(let n=-1;n<=1;n++){const post=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,3,7),mat(0x785337));post.position.set(x+n*2.7,-.7,z);world.add(post);}}
+ }else if(arenaId==="neon"){
+  for(const [x,z,h] of [[-22,-18,15],[22,-17,20],[-23,18,14],[23,18,18]])addNeonTower(world,x,z,h,[0x45e9eb,0xff55c7,0x7d7bff,0x57f7a4][Math.floor(Math.random()*4)]);
+  for(const [x,z] of [[-12,-9],[13,-9],[-13,11],[13,11],[0,-20],[0,20]])addBlock(world,x,0,z,4,5,5,0x3c4774,true);
+  for(const [x,z] of [[-5,-13],[7,13]])addRamp(world,x,z,.2,0x5c6e9b);
+  const bridge=addBlock(world,0,4,0,16,1,5,0x29375e,false);bridge.position.y=4;
+  for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(16,.7,.25),mat(0x53e8df,.4,.4));rail.position.set(0,5,side*2.5);world.add(rail);}
+  const loopRing=new THREE.Mesh(new THREE.TorusGeometry(8,.42,10,36),new THREE.MeshStandardMaterial({color:0xff4ed2,emissive:0x8c1469,emissiveIntensity:1.4}));loopRing.position.set(0,8,-20);world.add(loopRing);
+ }else{
+  for(const [x,z] of [[-18,-16],[18,-16],[-18,16],[18,16],[0,-23],[0,23]]){const ice=new THREE.Mesh(new THREE.DodecahedronGeometry(4,0),mat(0xe9fbff,.25));ice.position.set(x,2,z);ice.scale.y=1.35;world.add(ice);colliders.push({x,z,r:3.1,shape:"circle"});}
+  for(let i=0;i<20;i++){const a=i/20*Math.PI*2,r=37;addTree(world,Math.cos(a)*r,Math.sin(a)*r,1.0,true);}
+  addRamp(world,-9,0,.25,0xe7fbff);addRamp(world,10,5,-.4,0xe7fbff);
+ }
+ // Arena cover, crates, low barriers and jump pads.
+ const coverColor=arenaId==="neon"?0x465b86:arenaId==="frost"?0x91bacb:arenaId==="island"?0x96714b:0x88765e;
+ const positions=[[-8,10],[9,-7],[-21,1],[21,-2],[-2,-16],[3,17],[-16,-19],[17,18]];
+ positions.forEach((v,i)=>{if(i%2===0)addBlock(world,v[0],0,v[1],5,2.1,2.4,coverColor,true);else addBlock(world,v[0],0,v[1],2.4,2.2,5,coverColor,true);});
+ for(const [x,z] of [[-24,-9],[24,9],[-9,24],[9,-24]])addRamp(world,x,z,Math.atan2(z,x),arenaData.accent);
+ makeItemBoxes();
+}
+function makeQuestionTexture(){
+ const c=document.createElement("canvas");c.width=128;c.height=128;const ctx=c.getContext("2d");
+ const g=ctx.createLinearGradient(0,0,128,128);g.addColorStop(0,"#ff4e9a");g.addColorStop(.25,"#ffcf4f");g.addColorStop(.5,"#5bf5c4");g.addColorStop(.75,"#49b8ff");g.addColorStop(1,"#b26cff");
+ ctx.fillStyle=g;ctx.fillRect(0,0,128,128);ctx.strokeStyle="#fff";ctx.lineWidth=7;ctx.strokeRect(5,5,118,118);
+ ctx.font="1000 100px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=8;ctx.strokeStyle="#152d58";ctx.strokeText("?",64,65);ctx.fillStyle="#fff";ctx.fillText("?",64,65);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;
+}
+const questionTexture=makeQuestionTexture();
+function makeItemBoxes(){
+ for(const [x,z] of [[-27,-24],[-10,-25],[11,-24],[27,-19],[-26,18],[-11,25],[10,25],[27,19],[0,0],[-1,12],[13,0],[-14,0]]){
+  const group=new THREE.Group();const box=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.8,1.8),new THREE.MeshStandardMaterial({map:questionTexture,metalness:.1,roughness:.28}));box.castShadow=true;group.add(box);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.12,.07,8,22),new THREE.MeshBasicMaterial({color:0xffed89}));group.add(ring);
+  group.position.set(x,1.8,z);world.add(group);itemBoxes.push({mesh:group,x,z,active:true,respawn:0,phase:Math.random()*6});
+ }
+}
+function createKart(carKey,colorOverride){
+ const cfg=CARS[carKey]||CARS.comet,root=new THREE.Group(),paint=mat(colorOverride||cfg.color,.3,.2),dark=mat(0x111a2b,.7),glass=new THREE.MeshPhysicalMaterial({color:0x173b58,roughness:.13,metalness:.22,clearcoat:1});
+ const monster=carKey==="monster",rally=carKey==="rally",speed=carKey==="speedster";
+ const width=monster?2.15:1.55,length=speed?3.0:2.55,height=monster?.82:.48;
+ const chassis=new THREE.Mesh(new THREE.BoxGeometry(width,height,length),paint);chassis.position.y=monster?1.0:.67;chassis.castShadow=true;root.add(chassis);
+ const bonnet=new THREE.Mesh(new THREE.BoxGeometry(width*.88,.28,speed?1.25:.9),paint);bonnet.position.set(0,monster?1.28:.89,.82);bonnet.castShadow=true;root.add(bonnet);
+ const cockpit=new THREE.Mesh(new THREE.BoxGeometry(.95,.62,1.03),glass);cockpit.position.set(0,monster?1.62:1.28,-.35);root.add(cockpit);
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(.86,.35,.72),dark);seat.position.set(0,1.0,-.52);root.add(seat);
+ const driver=new THREE.Group();const suit=new THREE.Mesh(new THREE.SphereGeometry(.43,12,10),mat(0x263957));suit.scale.set(.85,1.15,.8);suit.position.y=1.56;driver.add(suit);
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(.43,16,12),paint);helmet.position.y=2.12;helmet.castShadow=true;driver.add(helmet);
+ const visor=new THREE.Mesh(new THREE.BoxGeometry(.58,.17,.12),glass);visor.position.set(0,2.13,.37);driver.add(visor);root.add(driver);
+ const wheelRadius=monster?.55:rally?.43:.37,wheelGeo=new THREE.CylinderGeometry(wheelRadius,wheelRadius,.38,16),wheels=[];
+ for(const x of [-width*.59,width*.59])for(const z of [-.88,.92]){
+  const wheelGroup=new THREE.Group();wheelGroup.position.set(x,wheelRadius,z);const tyre=new THREE.Mesh(wheelGeo,dark);tyre.rotation.z=Math.PI/2;tyre.castShadow=true;wheelGroup.add(tyre);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(wheelRadius*.43,wheelRadius*.43,.405,12),mat(cfg.color,.35,.7));hub.rotation.z=Math.PI/2;wheelGroup.add(hub);root.add(wheelGroup);wheels.push(wheelGroup);
+ }
+ const spoiler=new THREE.Group();const wing=new THREE.Mesh(new THREE.BoxGeometry(width*.92,.17,.28),dark);wing.position.y=1.78;wing.position.z=-1.05;spoiler.add(wing);
+ for(const x of [-width*.3,width*.3]){const support=new THREE.Mesh(new THREE.BoxGeometry(.1,.55,.12),dark);support.position.set(x,1.52,-1.05);spoiler.add(support);}root.add(spoiler);
+ const bumper=new THREE.Mesh(new THREE.BoxGeometry(width*1.04,.2,.22),dark);bumper.position.set(0,.64,1.32);root.add(bumper);
+ for(const x of [-.48,.48]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.28,.14,.08),new THREE.MeshBasicMaterial({color:0xeaffff}));lamp.position.set(x,.94,1.3);root.add(lamp);}
+ for(const x of [-.44,.44]){const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,.55,10),mat(0x758697,.3,.8));exhaust.rotation.x=Math.PI/2;exhaust.position.set(x,.76,-1.36);root.add(exhaust);}
+ if(rally||monster){const rack=new THREE.Mesh(new THREE.BoxGeometry(width*.9,.12,.65),dark);rack.position.set(0,1.7,-.25);root.add(rack);for(let i=0;i<4;i++){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshBasicMaterial({color:0xffe8a4}));lamp.position.set(-.42+i*.28,1.83,-.2);root.add(lamp);}}
+ root.userData.wheels=wheels;root.userData.carKey=carKey;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return root;
+}
+function makeHealthSprite(){
+ const c=document.createElement("canvas");c.width=256;c.height=46;const ctx=c.getContext("2d");
+ ctx.fillStyle="rgba(5,14,28,.8)";ctx.beginPath();ctx.roundRect(2,2,252,42,12);ctx.fill();
+ ctx.fillStyle="#28394d";ctx.fillRect(12,13,232,18);ctx.fillStyle="#48e4b7";ctx.fillRect(12,13,232,18);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sprite.scale.set(3.2,.58,1);sprite.position.y=3.45;sprite.userData.ctx=ctx;sprite.userData.canvas=c;sprite.userData.texture=tex;return sprite;
+}
+function drawHealth(sprite,hp,name){
+ const c=sprite.userData.canvas,ctx=sprite.userData.ctx;ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="rgba(4,12,24,.76)";ctx.beginPath();ctx.roundRect(2,2,252,42,12);ctx.fill();ctx.fillStyle="#25364a";ctx.fillRect(12,14,232,17);
+ const color=hp>55?"#49e3b2":hp>25?"#ffd35e":"#ff647c";ctx.fillStyle=color;ctx.fillRect(12,14,232*Math.max(0,hp/100),17);ctx.fillStyle="#fff";ctx.font="bold 11px system-ui";ctx.fillText(name.slice(0,16),13,10);sprite.userData.texture.needsUpdate=true;
+}
+function addPlayer(id,name,carKey,bot=false){
+ if(players.has(id))return players.get(id);
+ const idx=players.size,angle=Math.random()*Math.PI*2,r=15+Math.random()*7;
+ const p={id,name:name||"Racer",car:carKey||"comet",bot:!!bot,x:Math.cos(angle)*r,z:Math.sin(angle)*r,yaw:Math.atan2(-Math.cos(angle),Math.sin(angle)),speed:0,vy:0,hp:100,maxHp:100,kills:0,deaths:0,weapon:null,ammo:0,fireAt:0,shieldUntil:0,boostUntil:0,respawnAt:0,alive:true,aiTarget:null,stunUntil:0,score:0,netAt:0};
+ if(p.car==="monster")p.maxHp=135;
+ if(p.car==="rally")p.maxHp=110;
+ if(p.car==="speedster")p.maxHp=90;
+ p.hp=p.maxHp;
+ players.set(id,p);const mesh=createKart(p.car);mesh.position.set(p.x,0,p.z);scene.add(mesh);meshes.set(id,mesh);
+ const hp=makeHealthSprite();mesh.add(hp);healthSprites.set(id,hp);drawHealth(hp,p.hp,p.name);
+ return p;
+}
+function removePlayer(id){
+ const mesh=meshes.get(id);if(mesh){scene.remove(mesh);mesh.traverse(o=>{if(o.geometry)o.geometry.dispose();});meshes.delete(id);}
+ const hp=healthSprites.get(id);if(hp){hp.material.map.dispose();hp.material.dispose();healthSprites.delete(id);}
+ players.delete(id);
+}
+function randomSpawn(p){
+ let x=0,z=0;
+ for(let i=0;i<30;i++){const a=Math.random()*Math.PI*2,r=12+Math.random()*22,x1=Math.cos(a)*r,z1=Math.sin(a)*r;if(!colliders.some(c=>Math.hypot(x1-c.x,z1-c.z)<(c.r||3)+2)){x=x1;z=z1;break;}}
+ p.x=x;p.z=z;p.yaw=Math.random()*Math.PI*2;p.speed=0;p.vy=0;p.hp=p.maxHp;p.alive=true;p.weapon=null;p.ammo=0;p.shieldUntil=0;p.boostUntil=performance.now()+800;p.respawnAt=0;
+ const mesh=meshes.get(p.id);if(mesh){mesh.visible=true;mesh.position.set(x,0,z);}
+}
+function spawnBurst(x,y,z,color=0xffb84b,count=20){
+ for(let i=0;i<count;i++){const size=.12+Math.random()*.32;const m=new THREE.Mesh(new THREE.IcosahedronGeometry(size,0),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.3,roughness:.5}));m.position.set(x,y,z);world.add(m);particles.push({mesh:m,life:.5+Math.random()*.7,v:new THREE.Vector3((Math.random()-.5)*12,Math.random()*10,(Math.random()-.5)*12)});}
+ cameraShake=Math.max(cameraShake,.5);
+}
+function damage(target,amount,attackerId){
+ if(!target||!target.alive||target.shieldUntil>performance.now())return;
+ target.hp=Math.max(0,target.hp-amount);const hp=healthSprites.get(target.id);if(hp)drawHealth(hp,target.hp,target.name);
+ if(target.hp<=0){
+  target.alive=false;target.deaths++;target.respawnAt=performance.now()+3000;
+  const mesh=meshes.get(target.id);if(mesh)mesh.visible=false;
+  spawnBurst(target.x,1.1,target.z,target.car==="speedster"?0xff6379:0x5bdff6,30);
+  const attacker=players.get(attackerId);if(attacker&&attacker.id!==target.id)attacker.kills++;
+  if(role==="host"&&attacker&&attacker.id!==target.id)sendAll({type:"kill",attacker:attackerId,target:target.id});
+  updateLeaderboard();
+ }
+}
+function nearestEnemy(owner,range=80){
+ let best=null,dist=range;
+ players.forEach(p=>{if(!p.alive||p.id===owner.id)return;const d=Math.hypot(p.x-owner.x,p.z-owner.z);if(d<dist){dist=d;best=p;}});
+ return best;
+}
+function giveWeapon(p){
+ const types=Object.keys(WEAPONS),key=types[Math.floor(Math.random()*types.length)];
+ p.weapon=key;p.ammo=WEAPONS[key].ammo;
+ if(p.id===localId)updateWeaponHud();
+}
+function updateWeaponHud(){
+ const p=players.get(localId);const key=p&&p.weapon;const w=key?WEAPONS[key]:null;
+ $("weaponIcon").textContent=w?w.icon:"🎲";$("weaponName").textContent=w?w.name:"Mystery Box";
+ $("weaponHint").textContent=w?w.hint:"Zoek een zwevende ?-box";$("weaponAmmo").textContent=w?String(p.ammo):"—";
+}
+function collectBoxes(p,now){
+ itemBoxes.forEach(box=>{if(!box.active&&now>=box.respawn){box.active=true;box.mesh.visible=true;}
+ if(!box.active)return;if(Math.hypot(p.x-box.x,p.z-box.z)<2.1){box.active=false;box.mesh.visible=false;box.respawn=now+5000;giveWeapon(p);spawnBurst(box.x,1.4,box.z,0x70e8ff,9);if(role==="host")sendAll({type:"box",index:itemBoxes.indexOf(box),by:p.id,weapon:p.weapon,ammo:p.ammo});}});
+}
+function spawnProjectile(owner,type){
+ const p=players.get(owner);if(!p||!p.alive)return;
+ const start=new THREE.Vector3(p.x+Math.sin(p.yaw)*1.5,1.15,p.z+Math.cos(p.yaw)*1.5);
+ const dir=new THREE.Vector3(Math.sin(p.yaw),0,Math.cos(p.yaw)).normalize();
+ if(type==="shield"){p.shieldUntil=performance.now()+6000;p.boostUntil=performance.now()+6000;p.hp=Math.min(p.maxHp,p.hp+15);const mesh=meshes.get(p.id);if(mesh){const bubble=new THREE.Mesh(new THREE.SphereGeometry(1.8,16,12),new THREE.MeshBasicMaterial({color:0x75eaff,transparent:true,opacity:.22,wireframe:true}));bubble.name="shieldBubble";mesh.add(bubble);}return;}
+ if(type==="mine"){
+  const pos=new THREE.Vector3(p.x-dir.x*2,.25,p.z-dir.z*2);const mesh=new THREE.Group();const core=new THREE.Mesh(new THREE.DodecahedronGeometry(.55,0),mat(0x263345,.4,.3));mesh.add(core);
+  for(let i=0;i<8;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.14,.55,5),mat(0xc9d2dc));const a=i/8*Math.PI*2;spike.position.set(Math.cos(a)*.45,.12,Math.sin(a)*.45);spike.rotation.z=-Math.PI/2;spike.rotation.y=a;mesh.add(spike);}
+  mesh.position.copy(pos);world.add(mesh);mines.push({mesh,x:pos.x,z:pos.z,owner,lifetime:nowPlus(11000),armed:nowPlus(850)});return;
+ }
+ const specs={
+  rocket:{color:0xff634f,radius:.4,speed:22,damage:42,life:5},
+  machine:{color:0xffe78a,radius:.15,speed:40,damage:9,life:1.4},
+  grenade:{color:0x86ef8b,radius:.46,speed:18,damage:34,life:3.4}
+ };
+ const spec=specs[type];if(!spec)return;
+ const geo=type==="rocket"?new THREE.ConeGeometry(.33,1.25,8):type==="grenade"?new THREE.SphereGeometry(.42,10,8):new THREE.SphereGeometry(.15,8,8);
+ const material=new THREE.MeshStandardMaterial({color:spec.color,emissive:spec.color,emissiveIntensity:type==="machine"?.9:.35,metalness:.1,roughness:.35});
+ const mesh=new THREE.Mesh(geo,material);mesh.castShadow=true;
+ if(type==="rocket"){mesh.rotation.x=Math.PI/2;mesh.rotation.z=-p.yaw;const flame=new THREE.Mesh(new THREE.ConeGeometry(.2,.55,8),new THREE.MeshBasicMaterial({color:0xffb24f}));flame.position.z=.75;mesh.add(flame);}
+ mesh.position.copy(start);world.add(mesh);
+ projectiles.push({mesh,owner,type,velocity:dir.multiplyScalar(spec.speed),life:spec.life,damage:spec.damage,target:null,bounces:0});
+}
+function nowPlus(ms){return performance.now()+ms;}
+function useWeapon(p){
+ if(!p||!p.alive||!p.weapon||p.ammo<=0||performance.now()<p.fireAt)return;
+ const type=p.weapon;p.fireAt=performance.now()+(type==="machine"?120:500);
+ if(type==="shield"){spawnProjectile(p.id,"shield");}
+ else if(type==="mine"){spawnProjectile(p.id,"mine");}
+ else if(type==="rocket"||type==="machine"||type==="grenade"){spawnProjectile(p.id,type);}
+ if(type!=="machine")p.ammo--;
+ else p.ammo=Math.max(0,p.ammo-1);
+ if(p.ammo<=0){p.weapon=null;p.ammo=0;}
+ if(p.id===localId)updateWeaponHud();
+ if(role==="guest"&&hostConnection)send(hostConnection,{type:"fire",weapon:type});
+ if(role==="host")sendAll({type:"fire",owner:p.id,weapon:type});
+}
+function send(conn,data){try{if(conn&&conn.open)conn.send(data);}catch(e){console.warn("net send",e);}}
+function sendAll(data){connections.forEach(c=>send(c,data));}
+function explode(x,z,owner,radius,damageAmount,color=0xffa64b){
+ spawnBurst(x,.8,z,color,25);
+ players.forEach(p=>{if(!p.alive||p.id===owner)return;const d=Math.hypot(p.x-x,p.z-z);if(d<radius)damage(p,damageAmount*(1-d/radius*.35),owner);});
+}
+function updateProjectiles(dt,now){
+ for(let i=projectiles.length-1;i>=0;i--){
+  const pr=projectiles[i];pr.life-=dt;let pos=pr.mesh.position;
+  if(pr.type==="rocket"){
+   const target=nearestEnemy(players.get(pr.owner)||{id:pr.owner,x:pos.x,z:pos.z},90);
+   if(target){const desired=new THREE.Vector3(target.x-pos.x,.2,target.z-pos.z).normalize();pr.velocity.lerp(desired.multiplyScalar(22),Math.min(1,dt*2.8));}
+  }
+  if(pr.type==="grenade"){pr.velocity.y-=17*dt;pos.addScaledVector(pr.velocity,dt);if(pos.y<.45){pos.y=.45;pr.velocity.y=Math.abs(pr.velocity.y)*.45;pr.velocity.x*=.78;pr.velocity.z*=.78;pr.bounces++;} }
+  else pos.addScaledVector(pr.velocity,dt);
+  if(pr.type!=="grenade")pos.y=1.1+Math.sin(now*.012)*.08;
+  if(pr.type==="rocket"){pr.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),pr.velocity.clone().normalize());}
+  let hit=null;players.forEach(p=>{if(p.alive&&p.id!==pr.owner&&Math.hypot(p.x-pos.x,p.z-pos.z)<(pr.type==="machine"?1.5:2.2))hit=p;});
+  let wall=Math.abs(pos.x)>HALF-2||Math.abs(pos.z)>HALF-2;
+  if(hit){damage(hit,pr.damage,pr.owner);if(pr.type!=="machine"){explode(pos.x,pos.z,pr.owner,pr.type==="rocket"?6:4,pr.type==="rocket"?12:8,pr.type==="rocket"?0xff754f:0x86ef8b);pr.life=0;}}
+  if(wall||pr.life<=0||(pr.type==="grenade"&&pr.bounces>3)){if(pr.type!=="machine"&&!hit)explode(pos.x,pos.z,pr.owner,pr.type==="rocket"?5:4,pr.type==="rocket"?18:15,pr.type==="rocket"?0xff754f:0x86ef8b);world.remove(pr.mesh);pr.mesh.geometry.dispose();pr.mesh.material.dispose();projectiles.splice(i,1);}
+ }
+ for(let i=mines.length-1;i>=0;i--){
+  const mine=mines[i];mine.mesh.rotation.y+=dt*1.3;
+  let trigger=false;
+  if(now>mine.armed)players.forEach(p=>{if(p.alive&&p.id!==mine.owner&&Math.hypot(p.x-mine.x,p.z-mine.z)<2.3)trigger=true;});
+  if(trigger||now>mine.lifetime){explode(mine.x,mine.z,mine.owner,7,42,0xff9a4a);world.remove(mine.mesh);mines.splice(i,1);}
+ }
+}
+function collide(p,dt){
+ const margin=HALF-2.7;
+ if(p.x>margin){p.x=margin;p.speed*=-.35;}if(p.x< -margin){p.x=-margin;p.speed*=-.35;}
+ if(p.z>margin){p.z=margin;p.speed*=-.35;}if(p.z< -margin){p.z=-margin;p.speed*=-.35;}
+ colliders.forEach(c=>{
+  const dx=p.x-c.x,dz=p.z-c.z,dist=Math.hypot(dx,dz),min=(c.r||3)+.95;
+  if(dist<min&&p.y<=(c.yMax||8)){const a=dist||.001;p.x=c.x+dx/a*min;p.z=c.z+dz/a*min;p.speed*=.65;p.yaw+=Math.sign(p.speed||1)*.12;}
+ });
+}
+function aiUpdate(p,dt,now){
+ if(!p.alive||now<p.stunUntil)return;
+ let target=nearestEnemy(p,70);
+ let box=null,boxDist=Infinity;
+ if(!p.weapon||p.ammo<1){itemBoxes.forEach(b=>{if(b.active){const d=Math.hypot(p.x-b.x,p.z-b.z);if(d<boxDist){boxDist=d;box=b;}}});}
+ let aimTarget=target;
+ let dest=box&&boxDist>7?new THREE.Vector3(box.x,0,box.z):target?new THREE.Vector3(target.x,0,target.z):new THREE.Vector3(Math.sin(now*.0003+p.x)*18,0,Math.cos(now*.0004+p.z)*18);
+ const desired=Math.atan2(dest.x-p.x,dest.z-p.z);
+ let diff=desired-p.yaw;while(diff>Math.PI)diff-=Math.PI*2;while(diff< -Math.PI)diff+=Math.PI*2;
+ p.yaw+=THREE.MathUtils.clamp(diff,-2.6*dt,2.6*dt);
+ const dist=target?Math.hypot(target.x-p.x,target.z-p.z):99;
+ const strafing=Math.sin(now*.001+p.x)*.22;
+ p.speed=Math.min(CARS[p.car].max*.78,p.speed+CARS[p.car].accel*.32*dt);
+ if(target&&dist<13)p.yaw+=strafing*dt*2.6;
+ const dir=new THREE.Vector3(Math.sin(p.yaw),0,Math.cos(p.yaw));
+ p.x+=dir.x*p.speed*dt;p.z+=dir.z*p.speed*dt;
+ if(box&&boxDist<2.1)collectBoxes(p,now);
+ if(target&&dist<38&&Math.abs(diff)<.32&&p.weapon&&now>p.fireAt){
+  if(Math.random()<.018+dt*.9)useWeapon(p);
+ }
+ if(Math.random()<dt*.0014&&p.weapon&&target)useWeapon(p);
+ collide(p,dt);
+}
+function updateMovement(p,dt,now){
+ if(!p.alive)return;
+ const car=CARS[p.car]||CARS.comet;
+ if(p.bot){aiUpdate(p,dt,now);return;}
+ const forward=keys.has("KeyW")||keys.has("ArrowUp")||touch.gas;
+ const reverse=keys.has("KeyS")||keys.has("ArrowDown");
+ const left=keys.has("KeyA")||keys.has("ArrowLeft")||touch.left;
+ const right=keys.has("KeyD")||keys.has("ArrowRight")||touch.right;
+ const boosting=keys.has("ShiftLeft")||keys.has("ShiftRight")||touch.boost||p.shieldUntil>now;
+ if(forward)p.speed+=car.accel*dt;else p.speed-=7*dt;
+ if(reverse)p.speed-=car.accel*1.25*dt;
+ p.speed=THREE.MathUtils.clamp(p.speed,-8,boosting?car.max+8:car.max);
+ const steer=(left?1:0)-(right?1:0);const grip=Math.min(1,Math.abs(p.speed)/6);
+ p.yaw+=steer*car.steer*grip*dt*(p.speed<0?-1:1);
+ p.x+=Math.sin(p.yaw)*p.speed*dt;p.z+=Math.cos(p.yaw)*p.speed*dt;
+ if(boosting)p.speed=Math.min(car.max+8,p.speed+8*dt);
+ if(!forward&&!reverse)p.speed*=Math.pow(.985,dt*60);
+ // Bounce upward when the kart drives across a ramp.
+ ramps.forEach(r=>{const d=Math.hypot(p.x-r.x,p.z-r.z);if(d<1.6&&p.y<.45&&p.rampLock<now){p.vy=9;p.rampLock=now+1700;}});
+ p.vy-=24*dt;p.y=Math.max(0,(p.y||0)+p.vy*dt);if(p.y===0)p.vy=0;
+ collide(p,dt);collectBoxes(p,now);
+ if((keys.has("Space")||touch.fire)&&now>p.fireAt)useWeapon(p);
+}
+function syncPlayer(p){
+ const mesh=meshes.get(p.id);if(!mesh)return;
+ mesh.visible=p.alive;mesh.position.set(p.x,p.y||0,p.z);mesh.rotation.y=p.yaw;
+ const wheels=mesh.userData.wheels||[];wheels.forEach((w,i)=>{w.rotation.x+=p.speed*.045;w.rotation.y=(i===0||i===2?-.12:.12);});
+ const hp=healthSprites.get(p.id);if(hp){hp.position.y=3.35+(p.y||0);drawHealth(hp,p.hp,p.name);}
+ let bubble=mesh.getObjectByName("shieldBubble");
+ if(p.shieldUntil>performance.now()){if(!bubble){bubble=new THREE.Mesh(new THREE.SphereGeometry(1.85,18,14),new THREE.MeshBasicMaterial({color:0x71eaff,transparent:true,opacity:.18,wireframe:true}));bubble.name="shieldBubble";mesh.add(bubble);}bubble.visible=true;bubble.rotation.y+=.035;}
+ else if(bubble)bubble.visible=false;
+}
+function updateLeaderboard(){
+ const sorted=Array.from(players.values()).sort((a,b)=>b.kills-a.kills||a.deaths-b.deaths);
+ $("leaderRows").innerHTML=sorted.slice(0,8).map((p,i)=>'<div class="leader-row '+(p.id===localId?"me":"")+'"><span class="leader-rank">'+(i+1)+'</span><span class="leader-name">'+escapeHtml(p.name)+'</span><span class="leader-kills">'+p.kills+'</span></div>').join("");
+ $("players").textContent=String(players.size);
+ const me=players.get(localId);if(me)$("kills").textContent=String(me.kills);
+}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function updateHUD(){
+ const p=players.get(localId);if(p){$("hpText").textContent=Math.ceil(p.hp)+" / "+p.maxHp;$("hpFill").style.width=Math.max(0,p.hp/p.maxHp*100)+"%";updateWeaponHud();}
+ const m=Math.floor(timeLeft/60),s=Math.max(0,Math.floor(timeLeft%60));$("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+function endMatch(){
+ if(roundEnded)return;roundEnded=true;gameRunning=false;$("countdown").textContent="";
+ const sorted=Array.from(players.values()).sort((a,b)=>b.kills-a.kills||a.deaths-b.deaths);
+ $("finishTitle").textContent=sorted[0]&&sorted[0].id===localId?"🏆 ARENA CHAMPION!":"BATTLE OVER";
+ $("finishText").textContent="De arena is stil. Dit is de eindstand:";
+ $("finalBoard").innerHTML=sorted.map((p,i)=>'<div class="leader-row '+(p.id===localId?"me":"")+'"><span class="leader-rank">'+(i+1)+'.</span><span class="leader-name">'+escapeHtml(p.name)+'</span><span class="leader-kills">'+p.kills+' KOs</span></div>').join("");
+ $("finish").classList.remove("hidden");$("hud").classList.add("hidden");$("leaderboard").classList.add("hidden");$("bottomHud").classList.add("hidden");
+ if(role==="host")sendAll({type:"end"});
+}
+function respawnPlayers(now){players.forEach(p=>{if(!p.alive&&p.respawnAt&&now>=p.respawnAt){randomSpawn(p);if(p.id===localId)updateWeaponHud();if(role==="host")sendAll({type:"respawn",id:p.id,x:p.x,z:p.z,yaw:p.yaw});}});}
+function followCamera(dt,now){
+ const p=players.get(localId);if(!p)return;
+ const back=10.5,side=2.3;
+ const desired=new THREE.Vector3(p.x-Math.sin(p.yaw)*back+Math.cos(p.yaw)*side,7.3+(p.y||0),p.z-Math.cos(p.yaw)*back-Math.sin(p.yaw)*side);
+ camera.position.lerp(desired,Math.min(1,dt*5.2));
+ const target=new THREE.Vector3(p.x+Math.sin(p.yaw)*4,1.25+(p.y||0),p.z+Math.cos(p.yaw)*4);
+ if(cameraShake>.01){camera.position.x+=(Math.random()-.5)*cameraShake;camera.position.y+=(Math.random()-.5)*cameraShake;cameraShake*=Math.pow(.02,dt);}
+ camera.lookAt(target);
+}
+function updateWorld(dt,now){
+ itemBoxes.forEach(b=>{if(!b.active&&now>=b.respawn){b.active=true;b.mesh.visible=true;}if(b.active){b.mesh.rotation.y+=dt*1.4;b.mesh.rotation.x=Math.sin(now*.001+b.phase)*.12;b.mesh.position.y=1.8+Math.sin(now*.002+b.phase)*.23;}});
+ for(let i=particles.length-1;i>=0;i--){const a=particles[i];a.life-=dt;a.mesh.position.addScaledVector(a.v,dt);a.v.y-=12*dt;a.mesh.rotation.x+=dt*4;a.mesh.rotation.z+=dt*3;a.mesh.scale.multiplyScalar(.985);if(a.life<=0){world.remove(a.mesh);a.mesh.geometry.dispose();a.mesh.material.dispose();particles.splice(i,1);}}
+}
+function updateNet(dt,now){
+ if(role==="guest"&&hostConnection&&now-lastSync>80){const p=players.get(localId);if(p)send(hostConnection,{type:"state",id:localId,x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,hp:p.hp,kills:p.kills,weapon:p.weapon,ammo:p.ammo,alive:p.alive});lastSync=now;}
+ if(role==="host"&&now-lastSync>100){sendAll({type:"snapshot",players:Array.from(players.values()).map(p=>({id:p.id,name:p.name,car:p.car,x:p.x,z:p.z,yaw:p.yaw,speed:p.speed,hp:p.hp,maxHp:p.maxHp,kills:p.kills,deaths:p.deaths,alive:p.alive,weapon:p.weapon,ammo:p.ammo,shieldUntil:p.shieldUntil,respawnAt:p.alive?0:Math.max(0,p.respawnAt-now)})),timeLeft:timeLeft});lastSync=now;}
+}
+function applySnapshot(data){
+ if(!Array.isArray(data.players))return;
+ data.players.forEach(s=>{let p=players.get(s.id);if(!p){p=addPlayer(s.id,s.name,s.car,false);}if(s.id!==localId){p.x=s.x;p.z=s.z;p.yaw=s.yaw;p.speed=s.speed;p.hp=s.hp;p.maxHp=s.maxHp;p.kills=s.kills;p.deaths=s.deaths;p.alive=s.alive;p.weapon=s.weapon;p.ammo=s.ammo;p.shieldUntil=s.shieldUntil;p.respawnAt=s.respawnAt?performance.now()+s.respawnAt:0;}});
+ if(typeof data.timeLeft==="number")timeLeft=data.timeLeft;updateLeaderboard();
+}
+function resetBattle(){
+ projectiles.forEach(o=>world.remove(o.mesh));projectiles.length=0;mines.forEach(o=>world.remove(o.mesh));mines.length=0;
+ players.forEach((p,id)=>{p.kills=0;p.deaths=0;p.hp=p.maxHp;p.alive=true;p.weapon=null;p.ammo=0;randomSpawn(p);});
+ timeLeft=180;roundEnded=false;gameRunning=true;netStartAt=performance.now()+2500;
+ $("finish").classList.add("hidden");$("menuScreen").classList.add("hidden");$("hud").classList.remove("hidden");$("leaderboard").classList.remove("hidden");$("bottomHud").classList.remove("hidden");
+ $("countdown").textContent="3";$("networkPill").textContent=role==="solo"?"● BOT BATTLE":"● ONLINE BATTLE";updateLeaderboard();updateHUD();updateWeaponHud();
+}
+function beginSolo(){
+ resetNetwork();localName=$("playerName").value.trim().slice(0,16)||"Racer";arenaId=$("menuScreen").querySelector(".mapCard.selected")?.dataset.map||arenaId;carId=$("menuScreen").querySelector(".carCard.selected")?.dataset.car||carId;buildArena(arenaId);
+ addPlayer("local",localName,carId,false);localId="local";
+ const bots=[["bot1","Nova","speedster"],["bot2","Rex","monster"],["bot3","Mika","rally"],["bot4","Dash","comet"],["bot5","Luna","speedster"],["bot6","Bolt","monster"]];
+ bots.forEach(a=>addPlayer(a[0],a[1],a[2],true));
+ resetBattle();
+}
+function resetNetwork(){
+ if(peer&&!peer.destroyed)peer.destroy();peer=null;role="solo";hostConnection=null;connections.clear();guestCount=0;
+ Array.from(players.keys()).forEach(removePlayer);
+}
+function createRoom(){
+ if(!window.Peer){$("status").textContent="PeerJS laadt niet. Controleer de internetverbinding.";return;}
+ resetNetwork();role="host";localName=$("playerName").value.trim().slice(0,16)||"Racer";arenaId=$("menuScreen").querySelector(".mapCard.selected")?.dataset.map||arenaId;carId=$("menuScreen").querySelector(".carCard.selected")?.dataset.car||carId;buildArena(arenaId);
+ peer=new Peer();$("roomBox").style.display="block";$("roomCode").textContent="Verbinden…";$("status").textContent="Online room maken…";$("startOnline").disabled=true;
+ peer.on("open",id=>{localId=id;addPlayer(id,localName,carId,false);$("roomCode").textContent=id;$("startOnline").disabled=false;$("status").textContent="Room klaar. Deel de code met maximaal 7 vrienden.";setNetwork("ROOM READY",true);});
+ peer.on("connection",conn=>{if(players.size>=8){conn.on("open",()=>send(conn,{type:"full"}));return;}conn.on("data",data=>hostMessage(data,conn));conn.on("close",()=>{const id=conn.metadata&&conn.metadata.playerId;if(id){connections.delete(id);removePlayer(id);updateLeaderboard();}});});
+ peer.on("error",e=>{$("status").textContent="Multiplayerfout: "+e.type;setNetwork("NETWORK ERROR",false);});
+}
+function joinRoom(){
+ if(!window.Peer){$("status").textContent="PeerJS laadt niet.";return;}
+ const code=$("joinCode").value.trim();if(!code){$("status").textContent="Vul een roomcode in.";return;}
+ resetNetwork();role="guest";localName=$("playerName").value.trim().slice(0,16)||"Racer";carId=$("menuScreen").querySelector(".carCard.selected")?.dataset.car||carId;
+ peer=new Peer();$("status").textContent="Verbinden met arena…";
+ peer.on("open",()=>{hostConnection=peer.connect(code,{reliable:true,metadata:{name:localName,car:carId}});hostConnection.on("open",()=>{send(hostConnection,{type:"join",name:localName,car:carId});setNetwork("CONNECTED",true);});hostConnection.on("data",data=>guestMessage(data));hostConnection.on("close",()=>{$("status").textContent="Verbinding met host verloren.";setNetwork("DISCONNECTED",false);});});
+ peer.on("error",e=>{$("status").textContent="Verbinding mislukt: "+e.type;setNetwork("CONNECTION FAILED",false);});
+}
+function hostMessage(data,conn){
+ if(!data||typeof data!=="object")return;
+ if(data.type==="join"){
+  if(players.size>=8){send(conn,{type:"full"});return;}
+  const id="p"+(++guestCount);const p=addPlayer(id,String(data.name||"Racer").slice(0,16),data.car||"comet",false);connections.set(id,conn);if(!conn.metadata)conn.metadata={};conn.metadata.playerId=id;
+  send(conn,{type:"welcome",id,arenaId,players:Array.from(players.values()).map(q=>({id:q.id,name:q.name,car:q.car})),timeLeft});
+  sendAll({type:"roster",players:Array.from(players.values()).map(q=>({id:q.id,name:q.name,car:q.car}))});updateLeaderboard();
+ }else if(data.type==="state"&&data.id){const p=players.get(data.id);if(!p||!connections.has(data.id))return;p.x=Number(data.x)||0;p.z=Number(data.z)||0;p.yaw=Number(data.yaw)||0;p.speed=Number(data.speed)||0;p.hp=Number(data.hp)||p.hp;p.kills=Number(data.kills)||0;p.weapon=data.weapon||null;p.ammo=Number(data.ammo)||0;p.alive=!!data.alive;}
+ else if(data.type==="fire"&&data.weapon){const p=Array.from(players.values()).find(q=>connections.get(q.id)===conn);if(p){spawnProjectile(p.id,data.weapon);sendAll({type:"fire",owner:p.id,weapon:data.weapon});}}
+}
+function guestMessage(data){
+ if(!data||typeof data!=="object")return;
+ if(data.type==="welcome"){localId=data.id;arenaId=data.arenaId||arenaId;buildArena(arenaId);(data.players||[]).forEach(p=>{if(p.id!==localId)addPlayer(p.id,p.name,p.car,false);});addPlayer(localId,localName,carId,false);$("roomBox").style.display="block";$("roomCode").textContent="Joined room";$("startOnline").classList.add("hidden");$("roomPlayers").textContent="Verbonden met host. Wacht tot de host start."; }
+ else if(data.type==="roster"){(data.players||[]).forEach(p=>{if(!players.has(p.id))addPlayer(p.id,p.name,p.car,false);});}
+ else if(data.type==="start"){if(data.arenaId)buildArena(data.arenaId);if(data.players)(data.players).forEach(p=>{if(!players.has(p.id))addPlayer(p.id,p.name,p.car,false);});resetBattle();}
+ else if(data.type==="snapshot")applySnapshot(data);
+ else if(data.type==="fire"){spawnProjectile(data.owner,data.weapon);}
+ else if(data.type==="kill"){const p=players.get(data.attacker);if(p)p.kills++;updateLeaderboard();}
+ else if(data.type==="respawn"){const p=players.get(data.id);if(p){p.x=data.x;p.z=data.z;p.alive=true;p.hp=p.maxHp;p.respawnAt=0;const m=meshes.get(p.id);if(m)m.visible=true;}}
+ else if(data.type==="box"){const b=itemBoxes[data.index];const p=players.get(data.by);if(b){b.active=false;b.mesh.visible=false;b.respawn=performance.now()+5000;}if(p){p.weapon=data.weapon;p.ammo=data.ammo;}}
+ else if(data.type==="end")endMatch();
+ else if(data.type==="full")$("status").textContent="Deze arena is vol.";
+}
+function setNetwork(text,good){$("networkPill").textContent=(good?"● ":"○ ")+text;$("networkPill").style.color=good?"#8ef7d7":"#ffcf7c";}
+function selectCards(){
+ document.querySelectorAll(".mapCard").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".mapCard").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");arenaId=b.dataset.map;}));
+ document.querySelectorAll(".carCard").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".carCard").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");carId=b.dataset.car;}));
+}
+selectCards();buildArena(arenaId);
+$("soloButton").addEventListener("click",beginSolo);
+$("createRoomButton").addEventListener("click",createRoom);
+$("toggleJoin").addEventListener("click",()=>$("joinArea").classList.toggle("hidden"));
+$("joinButton").addEventListener("click",joinRoom);
+$("startOnline").addEventListener("click",()=>{
+ if(role!=="host")return;
+ sendAll({type:"start",arenaId,players:Array.from(players.values()).map(p=>({id:p.id,name:p.name,car:p.car}))});
+ // Only bots are hosted by the room owner.
+ for(let i=1;i<=6;i++)addPlayer("bot"+i,["Nova","Rex","Mika","Dash","Luna","Bolt"][i-1],["speedster","monster","rally","comet","speedster","monster"][i-1],true);
+ resetBattle();updateLeaderboard();
+});
+$("playAgain").addEventListener("click",()=>{if(role==="solo")beginSolo();else{if(role==="host"){sendAll({type:"start",arenaId,players:Array.from(players.values()).map(p=>({id:p.id,name:p.name,car:p.car}))});resetBattle();}else $("status").textContent="Vraag de host om een rematch te starten."; }});
+$("backMenu").addEventListener("click",()=>{gameRunning=false;$("finish").classList.add("hidden");$("menuScreen").classList.remove("hidden");$("hud").classList.add("hidden");$("leaderboard").classList.add("hidden");$("bottomHud").classList.add("hidden");resetNetwork();setNetwork("SOLO READY",true);});
+window.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();keys.add(e.code);},{passive:false});
+window.addEventListener("keyup",e=>keys.delete(e.code));
+window.addEventListener("blur",()=>{keys.clear();Object.keys(touch).forEach(k=>touch[k]=false);});
+document.querySelectorAll("[data-key]").forEach(b=>{
+ const k=b.dataset.key;
+ const map={left:"left",right:"right",gas:"gas",fire:"fire",boost:"boost"};
+ const down=e=>{e.preventDefault();touch[map[k]]=true;b.classList.add("active");};
+ const up=e=>{e.preventDefault();touch[map[k]]=false;b.classList.remove("active");};
+ b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);b.addEventListener("pointerleave",up);
+});
+function animate(now){
+ requestAnimationFrame(animate);const dt=Math.min(.04,Math.max(.001,(now-lastTick)/1000));lastTick=now;
+ if(gameRunning){
+  if(now<netStartAt){$("countdown").textContent=String(Math.max(1,Math.ceil((netStartAt-now)/1000)));}
+  else{$("countdown").textContent="";
+   timeLeft=Math.max(0,timeLeft-dt);
+   players.forEach(p=>{if(p.alive){if(p.id===localId||p.bot)updateMovement(p,dt,now);else if(role==="solo"){}syncPlayer(p);}});
+   updateProjectiles(dt,now);respawnPlayers(now);updateWorld(dt,now);followCamera(dt,now);updateNet(dt,now);
+   if(now%500<dt*1000){updateLeaderboard();updateHUD();}
+   if(timeLeft<=0)endMatch();
+  }
+ }else{
+  const t=now*.00012;camera.position.lerp(new THREE.Vector3(Math.cos(t)*58,38,Math.sin(t)*58),.009);camera.lookAt(0,0,0);updateWorld(dt,now);
+ }
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(animate);
+window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));});
+setNetwork("SOLO READY",true);updateWeaponHud();
+</script>
 </body>
 </html>
