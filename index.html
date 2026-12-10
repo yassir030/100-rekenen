@@ -21,7 +21,7 @@
 .roomBox{display:none;margin-top:12px;padding:12px;border:1px solid #44dbc655;border-radius:12px;background:#29d6bf0d}.roomCode{font-weight:1000;color:var(--cyan);word-break:break-all}.status{font-size:10px;color:#9eb6cc;min-height:16px;margin-top:8px}.fineprint{font-size:9px;line-height:1.45;color:#7894ac;margin-top:15px}
 .hidden{display:none!important}.countdown{position:fixed;z-index:7;inset:0;display:grid;place-items:center;pointer-events:none;font-size:clamp(65px,18vw,140px);font-weight:1000;text-shadow:0 8px 40px #000c;color:white}
 .finish{position:fixed;z-index:22;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 28px));padding:24px;border:1px solid #b2dfff35;border-radius:20px;background:#071a31f5;box-shadow:0 25px 80px #000b;text-align:center}.finish h2{font-size:30px;margin:5px}.finish p{color:#adc3d6;font-size:13px}
-.mobileControls{position:fixed;z-index:9;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:none;align-items:flex-end;justify-content:space-between;pointer-events:none}.touchGroup{display:flex;gap:7px;pointer-events:auto}.touch{width:58px;height:58px;border-radius:17px;background:#07192bcc;border:1px solid #c6e7ff42;color:white;font-size:19px;font-weight:1000;touch-action:none;user-select:none;backdrop-filter:blur(9px)}.touch:active,.touch.active{background:#39cfcbbb;color:#06212b}.touch.fire{width:72px;height:72px;border-radius:50%;font-size:12px;color:#ffe6a1;border-color:#ffcf6577;background:#8e4a35cc}.touch.boost{color:#6df4d7}
+.mobileControls{position:fixed;z-index:9;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:none;align-items:flex-end;justify-content:space-between;pointer-events:none}.touchGroup{display:flex;gap:7px;pointer-events:auto}.touch{width:58px;height:58px;border-radius:17px;background:#07192bcc;border:1px solid #c6e7ff42;color:white;font-size:19px;font-weight:1000;touch-action:none;user-select:none;backdrop-filter:blur(9px)}.touch:active,.touch.active{background:#39cfcbbb;color:#06212b}.touch.ability{width:72px;height:72px;border-radius:50%;font-size:12px;color:#ffe6a1;border-color:#ffcf6577;background:#8e4a35cc}.touch.boost{color:#6df4d7}
 @media(pointer:coarse),(max-width:760px){.mobileControls{display:flex}.hud{top:63px;left:9px;gap:5px}.hudcard{min-width:63px;padding:6px 8px}.hudvalue{font-size:16px}.leaderboard{right:8px;top:63px;width:138px;padding:8px}.leader-row{font-size:9px;padding:4px 0}.leader-title{font-size:9px}.bottomHud{left:8px;bottom:90px;gap:6px}.hpPanel{min-width:130px;padding:8px}.weaponBox{min-width:145px;padding:7px 9px}.weaponIcon{font-size:25px}.weaponName{font-size:10px}.weaponHint{font-size:8px}.hero{display:block}.miniBadge{display:inline-block}.menu{max-height:95vh}.mapGrid,.carGrid{grid-template-columns:repeat(2,1fr)}.mapArt{height:72px}.carArt{height:66px}.menuBottom{grid-template-columns:1fr}.actions{grid-template-columns:1fr 1fr}}
 @media(max-width:390px){.brandtitle{font-size:11px}.brandsub{font-size:8px}.pill{font-size:9px;padding:7px 8px}.leaderboard{width:120px}.hudcard{min-width:57px}.bottomHud{bottom:83px}.weaponBox{min-width:130px}.hpPanel{min-width:115px}}
 </style>
@@ -116,7 +116,7 @@ const ABILITIES={
 };
 const world=new THREE.Group();scene.add(world);
 let arenaId="ruins",carId="comet",arenaData=ARENAS[arenaId];
-const colliders=[],ramps=[],itemBoxes=[],slimePatches=[],particles[];
+const colliders=[],ramps=[],itemBoxes=[],slimePatches=[],particles=[];
 const players=new Map(),meshes=new Map(),healthSprites=new Map(),connections=new Map();
 const keys=new Set(),touch={left:false,right:false,gas:false,brake:false,ability:false,boost:false};
 let gameRunning=false,localId="local",localName="Racer",timeLeft=180,lastTick=performance.now(),cameraShake=0,lastSync=0;
@@ -582,7 +582,7 @@ window.addEventListener("keyup",e=>keys.delete(e.code));
 window.addEventListener("blur",()=>{keys.clear();Object.keys(touch).forEach(k=>touch[k]=false);});
 document.querySelectorAll("[data-key]").forEach(b=>{
  const k=b.dataset.key;
- const map={left:"left",right:"right",gas:"gas",fire:"fire",boost:"boost"};
+ const map={left:"left",right:"right",gas:"gas",ability:"ability",boost:"boost"};
  const down=e=>{e.preventDefault();touch[map[k]]=true;b.classList.add("active");};
  const up=e=>{e.preventDefault();touch[map[k]]=false;b.classList.remove("active");};
  b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);b.addEventListener("pointerleave",up);
