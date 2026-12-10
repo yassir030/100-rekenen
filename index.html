@@ -459,7 +459,7 @@ function endMatch(){
  $("finish").classList.remove("hidden");$("hud").classList.add("hidden");$("leaderboard").classList.add("hidden");$("bottomHud").classList.add("hidden");
  if(role==="host")sendAll({type:"end"});
 }
-function respawnPlayers(now){players.forEach(p=>{if(!p.alive&&p.respawnAt&&now>=p.respawnAt){randomSpawn(p);if(p.id===localId)updateWeaponHud();if(role==="host")sendAll({type:"respawn",id:p.id,x:p.x,z:p.z,yaw:p.yaw});}});}
+function respawnPlayers(now){players.forEach(p=>{if(!p.alive&&p.respawnAt&&now>=p.respawnAt){randomSpawn(p);if(p.id===localId)updateAbilityHud();if(role==="host")sendAll({type:"respawn",id:p.id,x:p.x,z:p.z,yaw:p.yaw});}});}
 function followCamera(dt,now){
  const p=players.get(localId);if(!p)return;
  const back=10.5,side=2.3;
@@ -605,7 +605,7 @@ function animate(now){
 }
 requestAnimationFrame(animate);
 window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));});
-setNetwork("SOLO READY",true);updateWeaponHud();
+setNetwork("SOLO READY",true);updateAbilityHud();
 </script>
 </body>
 </html>
