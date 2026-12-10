@@ -27,6 +27,20 @@ jobs:
       - name: Check game entry point
         run: test -s index.html
 
+      - name: Validate embedded JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          match = re.search(r'<script type="module">(.*?)</script>', html, re.S)
+          if not match:
+              raise SystemExit("Game module script was not found")
+          Path("/tmp/neon-kart-arena.mjs").write_text(match.group(1), encoding="utf-8")
+          PY
+          node --check /tmp/neon-kart-arena.mjs
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
