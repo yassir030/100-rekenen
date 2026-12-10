@@ -668,6 +668,9 @@
         return;
       }
       resetNetwork();
+      selectedTrackId = $("trackSelect").value;
+      selectedVehicleId = $("carSelect").value;
+      buildTrack(selectedTrackId);
       localName = $("playerName").value.trim().slice(0, 16) || "Racer";
       network.role = "host";
       network.peer = new Peer();
@@ -703,6 +706,7 @@
         return;
       }
       resetNetwork();
+      selectedVehicleId = $("carSelect").value;
       localName = $("playerName").value.trim().slice(0, 16) || "Racer";
       network.role = "guest";
       network.hostId = room;
@@ -791,15 +795,69 @@
       p.boostUntil = 0;
       p.targetX = undefined;
       p.targetZ = undefined;
-      p.lastAngle = trackAngle(p.x, p.z);
+      const slot = Math.max(0, Array.from(playerStates.keys()).indexOf(id));
+      const angle = Math.PI / 2 + slot * 0.055;
+      const rx = trackConfig.rx, rz = rx * trackConfig.ratio;
+      p.x = Math.cos(angle) * rx;
+      p.z = Math.sin(angle) * rz;
+      p.yaw = Math.atan2(-rx * Math.sin(angle), rz * Math.cos(angle));
+      p.lastAngle = angle;
       p.boostCharges = 3;
       p.boostHeld = false;
     }
+    function addBotOpponents() {
+      if (network.role !== "solo") return;
+      const bots = [
+        { id: "bot1", name: "Nova", car: "speedster", angle: Math.PI / 2 + 0.35, speed: 14.1 },
+        { id: "bot2", name: "Rex", car: "monster", angle: Math.PI / 2 + 0.72, speed: 12.7 },
+        { id: "bot3", name: "Mika", car: "rally", angle: Math.PI / 2 + 1.05, speed: 13.5 }
+      ];
+      bots.forEach((bot, index) => {
+        addPlayer(bot.id, bot.name, index + 1, bot.car);
+        const p = playerStates.get(bot.id);
+        const rx = trackConfig.rx, rz = rx * trackConfig.ratio;
+        p.botAngle = bot.angle;
+        p.botSpeed = bot.speed;
+        p.x = Math.cos(bot.angle) * rx;
+        p.z = Math.sin(bot.angle) * rz;
+        p.yaw = Math.atan2(-rx * Math.sin(bot.angle), rz * Math.cos(bot.angle));
+        p.progress = 0;
+        p.lastAngle = bot.angle;
+        p.laps = 0;
+        p.finished = false;
+      });
+    }
+    function updateBots(dt) {
+      if (!gameRunning || performance.now() < raceStartedAt || network.role !== "solo") return;
+      const rx = trackConfig.rx, rz = rx * trackConfig.ratio;
+      playerStates.forEach((p, id) => {
+        if (!id.startsWith("bot") || p.finished) return;
+        const before = p.botAngle;
+        const arc = Math.sqrt((rx * Math.sin(before)) ** 2 + (rz * Math.cos(before)) ** 2);
+        const delta = (p.botSpeed / Math.max(1, arc)) * dt;
+        p.botAngle += delta;
+        p.progress += delta;
+        p.x = Math.cos(p.botAngle) * rx;
+        p.z = Math.sin(p.botAngle) * rz;
+        p.yaw = Math.atan2(-rx * Math.sin(p.botAngle), rz * Math.cos(p.botAngle));
+        p.speed = p.botSpeed;
+        if (p.progress >= Math.PI * 2) {
+          p.progress -= Math.PI * 2;
+          p.laps += 1;
+          if (p.laps >= 3) {
+            p.finished = true;
+            endRace();
+          }
+        }
+      });
+    }
+
     function beginRace(trackId) {
       if (trackId && TRACKS[trackId] && trackId !== selectedTrackId) buildTrack(trackId);
       if (gameRunning) return;
-      if (!playerStates.has(network.localId)) addPlayer(network.localId, localName, playerStates.size);
+      if (!playerStates.has(network.localId)) addPlayer(network.localId, localName, playerStates.size, selectedVehicleId);
       spawnLocal();
+      if (network.role === "solo" && !playerStates.has("bot1")) addBotOpponents();
       menuScreen.classList.add("hidden");
       finishPanel.classList.add("hidden");
       hud.classList.remove("hidden");
@@ -809,13 +867,13 @@
       raceTime = 0;
       countdown.textContent = "3";
       setConnection(network.role === "solo" ? "SOLO RACE" : "MULTIPLAYER LIVE", true);
-      raceStatus.textContent = "Eerste naar 3 rondes wint";
+      raceStatus.textContent = "🌍 " + trackConfig.name + " · eerste naar 3 rondes";
     }
     function endRace() {
       gameRunning = false;
       countdown.textContent = "";
       const local = playerStates.get(network.localId);
-      const places = Array.from(playerStates.entries()).sort((a, b) => b[1].laps - a[1].laps);
+      const places = Array.from(playerStates.entries()).sort((a, b) => (b[1].laps * 1000 + (b[1].progress || 0)) - (a[1].laps * 1000 + (a[1].progress || 0)));
       const place = Math.max(1, places.findIndex((entry) => entry[0] === network.localId) + 1);
       $("finishTitle").textContent = place === 1 ? "🏆 GEWONNEN!" : "FINISH!";
       $("finishText").textContent = "Je eindigde op plek " + place + " van " + places.length + ".";
@@ -828,14 +886,15 @@
       for (const id of Array.from(playerStates.keys())) removePlayer(id);
       playerStates.clear();
       playerNames.clear();
+      playerVehicles.clear();
       if (network.role === "host") {
-        addPlayer(network.localId, localName, 0);
+        addPlayer(network.localId, localName, 0, selectedVehicleId);
         broadcastHost({ type: "roster", roster: roomRoster() });
       } else if (network.role === "guest") {
-        addPlayer(network.localId, localName, 0);
+        addPlayer(network.localId, localName, 0, selectedVehicleId);
       } else {
         network.localId = "local";
-        addPlayer("local", localName, 0);
+        addPlayer("local", localName, 0, selectedVehicleId);
       }
       beginRace();
     }
@@ -912,7 +971,7 @@
       let delta = angle - p.lastAngle;
       if (delta < -Math.PI) delta += Math.PI * 2;
       if (delta > Math.PI) delta -= Math.PI * 2;
-      if (Math.abs(delta) < 0.4 && p.speed > 2 && radius > 0.70 && radius < 1.30) p.progress += Math.max(0, -delta);
+      if (Math.abs(delta) < 0.4 && p.speed > 2 && radius > 0.70 && radius < 1.30) p.progress += Math.max(0, delta);
       p.lastAngle = angle;
       if (p.progress >= Math.PI * 2 && !p.finished) {
         p.progress -= Math.PI * 2;
@@ -1062,6 +1121,7 @@
           countdown.textContent = "";
           raceTime += dt;
           updateLocal(dt, now);
+          updateBots(dt);
           if (network.role === "guest" && network.hostConnection && now - network.sendTimer > 50) {
             const p = playerStates.get(network.localId);
             if (p) safeSend(network.hostConnection, { type: "state", id: network.localId, x: p.x, z: p.z, yaw: p.yaw, speed: p.speed, laps: p.laps, finished: p.finished });
