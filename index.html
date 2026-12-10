@@ -103,9 +103,9 @@ const ARENAS={
 };
 const CARS={
  comet:{name:"Comet",color:0x27dcd5,max:21,accel:23,steer:2.9,hp:100,scale:1},
- speedster:{name:"Speedster",color:0xf94d64,max:25,accel:25,steer:2.45,hp:90,scale:.95},
- rally:{name:"Rally",color:0xffc64a,max:22,accel:22,steer:3.45,hp:110,scale:1.03},
- monster:{name:"Monster",color:0x9b68f5,max:19,accel:26,steer:2.2,hp:135,scale:1.13}
+ speedster:{name:"Speedster",color:0xf94d64,max:25,accel:25,steer:2.45,hp:100,scale:.95},
+ rally:{name:"Rally",color:0xffc64a,max:22,accel:22,steer:3.45,hp:100,scale:1.03},
+ monster:{name:"Monster",color:0x9b68f5,max:19,accel:26,steer:2.2,hp:100,scale:1.13}
 };
 const WEAPONS={
  rocket:{name:"Homing Rocket",icon:"🚀",ammo:5,hint:"Spatie / FIRE · volgt doelwit"},
@@ -237,16 +237,13 @@ function makeHealthSprite(){
 }
 function drawHealth(sprite,hp,name){
  const c=sprite.userData.canvas,ctx=sprite.userData.ctx;ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="rgba(4,12,24,.76)";ctx.beginPath();ctx.roundRect(2,2,252,42,12);ctx.fill();ctx.fillStyle="#25364a";ctx.fillRect(12,14,232,17);
- const color=hp>55?"#49e3b2":hp>25?"#ffd35e":"#ff647c";ctx.fillStyle=color;ctx.fillRect(12,14,232*Math.max(0,hp/100),17);ctx.fillStyle="#fff";ctx.font="bold 11px system-ui";ctx.fillText(name.slice(0,16),13,10);sprite.userData.texture.needsUpdate=true;
+ const color=hp>55?"#49e3b2":hp>25?"#ffd35e":"#ff647c";ctx.fillStyle=color;ctx.fillRect(12,14,232*THREE.MathUtils.clamp(hp/100,0,1),17);ctx.fillStyle="#fff";ctx.font="bold 11px system-ui";ctx.fillText(name.slice(0,16),13,10);sprite.userData.texture.needsUpdate=true;
 }
 function addPlayer(id,name,carKey,bot=false){
  if(players.has(id))return players.get(id);
  const idx=players.size,angle=Math.random()*Math.PI*2,r=15+Math.random()*7;
  const p={id,name:name||"Racer",car:carKey||"comet",bot:!!bot,x:Math.cos(angle)*r,z:Math.sin(angle)*r,yaw:Math.atan2(-Math.cos(angle),Math.sin(angle)),speed:0,vy:0,hp:100,maxHp:100,kills:0,deaths:0,weapon:null,ammo:0,fireAt:0,shieldUntil:0,boostUntil:0,respawnAt:0,alive:true,aiTarget:null,stunUntil:0,score:0,netAt:0};
- if(p.car==="monster")p.maxHp=135;
- if(p.car==="rally")p.maxHp=110;
- if(p.car==="speedster")p.maxHp=90;
- p.hp=p.maxHp;
+ p.maxHp=100;p.hp=100;
  players.set(id,p);const mesh=createKart(p.car);mesh.position.set(p.x,0,p.z);scene.add(mesh);meshes.set(id,mesh);
  const hp=makeHealthSprite();mesh.add(hp);healthSprites.set(id,hp);drawHealth(hp,p.hp,p.name);
  return p;
@@ -381,6 +378,20 @@ function collide(p,dt){
   }
  });
 }
+function kartCollisions(p,now){
+ players.forEach(q=>{
+  if(!q.alive||q.id===p.id||String(p.id)>String(q.id))return;
+  const dx=q.x-p.x,dz=q.z-p.z,dist=Math.hypot(dx,dz),min=2.25;
+  if(dist>=min)return;
+  const nx=dx/(dist||.001),nz=dz/(dist||.001),push=(min-dist)*.52;
+  p.x-=nx*push;p.z-=nz*push;q.x+=nx*push;q.z+=nz*push;
+  const impact=Math.max(2,Math.abs(p.speed-q.speed));
+  p.speed*=.86;q.speed*=.86;
+  if(p.shieldUntil>now&&now>(p.bumpAt||0)){damage(q,18,p.id);q.x+=nx*1.1;q.z+=nz*1.1;p.bumpAt=now+850;}
+  if(q.shieldUntil>now&&now>(q.bumpAt||0)){damage(p,18,q.id);p.x-=nx*1.1;p.z-=nz*1.1;q.bumpAt=now+850;}
+  if(impact>12){cameraShake=Math.max(cameraShake,.12);}
+ });
+}
 function aiUpdate(p,dt,now){
  if(!p.alive||now<p.stunUntil)return;
  let target=nearestEnemy(p,70);
@@ -402,7 +413,7 @@ function aiUpdate(p,dt,now){
   if(Math.random()<.018+dt*.9)useWeapon(p);
  }
  if(Math.random()<dt*.0014&&p.weapon&&target)useWeapon(p);
- collide(p,dt);
+ collide(p,dt);kartCollisions(p,performance.now());
 }
 function updateMovement(p,dt,now){
  if(!p.alive)return;
@@ -424,7 +435,7 @@ function updateMovement(p,dt,now){
  // Bounce upward when the kart drives across a ramp.
  ramps.forEach(r=>{const d=Math.hypot(p.x-r.x,p.z-r.z);if(d<1.6&&p.y<.45&&(!p.rampLock||p.rampLock<now)){p.vy=9;p.rampLock=now+1700;}});
  p.vy-=24*dt;p.y=Math.max(0,(p.y||0)+p.vy*dt);if(p.y===0)p.vy=0;
- collide(p,dt);collectBoxes(p,now);
+ collide(p,dt);kartCollisions(p,now);collectBoxes(p,now);
  if((keys.has("Space")||touch.fire)&&now>p.fireAt)useWeapon(p);
 }
 function syncPlayer(p){
