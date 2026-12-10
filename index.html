@@ -570,7 +570,7 @@ function animate(now){
   if(now<netStartAt){$("countdown").textContent=String(Math.max(1,Math.ceil((netStartAt-now)/1000)));}
   else{$("countdown").textContent="";
    timeLeft=Math.max(0,timeLeft-dt);
-   players.forEach(p=>{if(p.alive){if(p.id===localId||(p.bot&&(role==="solo"||role==="host")))updateMovement(p,dt,now);syncPlayer(p);}});
+   players.forEach(p=>{if(p.alive&&(p.id===localId||(p.bot&&(role==="solo"||role==="host"))))updateMovement(p,dt,now);syncPlayer(p);});
    updateProjectiles(dt,now);respawnPlayers(now);updateWorld(dt,now);followCamera(dt,now);updateNet(dt,now);
    if(now%500<dt*1000){updateLeaderboard();updateHUD();}
    if(timeLeft<=0)endMatch();
