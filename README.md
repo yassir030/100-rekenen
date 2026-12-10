@@ -33,6 +33,10 @@ Open de site op desktop of mobiel. Kies vóór de race een circuit en kart.
 
 Verzamel de gouden boost-orbs op het circuit om je boostvoorraad aan te vullen. Je start met drie boosts.
 
+## Solo tegen bots
+
+In de solo-modus race je tegen drie computertegenstanders: Nova, Rex en Mika. De bots rijden hun eigen rondes en tellen mee voor je eindpositie. Pak de gouden boost-orbs op het circuit om je boostvoorraad aan te vullen.
+
 ## Multiplayer
 
 1. Eén speler kiest **Kamer maken**.
