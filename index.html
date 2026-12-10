@@ -354,7 +354,7 @@ function updateSlime(dt){
   if(patch.life<=0){world.remove(patch.mesh);patch.mesh.geometry.dispose();patch.mesh.material.dispose();slimePatches.splice(i,1);}
  }
 }
-function collide(p,dt){function collide(p,dt){
+function collide(p,dt){
  const margin=HALF-2.7;
  if(p.x>margin){p.x=margin;p.speed*=-.35;}if(p.x< -margin){p.x=-margin;p.speed*=-.35;}
  if(p.z>margin){p.z=margin;p.speed*=-.35;}if(p.z< -margin){p.z=-margin;p.speed*=-.35;}
@@ -447,7 +447,7 @@ function updateLeaderboard(){
 }
 function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function updateHUD(){
- const p=players.get(localId);if(p){$("hpText").textContent=Math.ceil(p.hp)+" / "+p.maxHp;$("hpFill").style.width=Math.max(0,p.hp/p.maxHp*100)+"%";updateWeaponHud();}
+ const p=players.get(localId);if(p){$("hpText").textContent=Math.ceil(p.hp)+" / "+p.maxHp;$("hpFill").style.width=Math.max(0,p.hp/p.maxHp*100)+"%";updateAbilityHud();}
  const m=Math.floor(timeLeft/60),s=Math.max(0,Math.floor(timeLeft%60));$("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
 }
 function endMatch(){
