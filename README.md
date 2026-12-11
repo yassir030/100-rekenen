@@ -1,49 +1,68 @@
-# Neon Kart Arena — Free-for-All 🏎️
+# Neon Kart Arena — 3D Kart Battle 🏎️
 
-An original browser-based 3D kart arena. This is an arena brawl, not a lap racer: drive around a closed arena, collect floating mystery boxes, use arcade power-ups and try to top the three-minute leaderboard.
+An original browser-based 3D kart arena built with Three.js. Choose a vehicle, enter one of four distinct arenas, collect power-ups and compete in a three-minute free-for-all.
 
 **Play:** https://yassir030.github.io/100-rekenen/
 
-## Arena selection
+## What's in the game
 
-- 🏚️ **Ruined Citadel** — stone ruins, cover and ramps.
-- 🏝️ **Palm Brawl Bay** — tropical island, rocks and palm trees.
-- 🌆 **Neon Grid** — neon skyline, platforms, bridges and ramps.
-- ❄️ **Frost Yard** — ice rocks, snowy trees and jump ramps.
+- Four arenas with different obstacle layouts and visual environments.
+- Four unique kart builds with sculpted bodywork, cockpit, driver, tyres, rims, lights, decals, bumpers and model-specific parts.
+- Six AI opponents in solo mode.
+- AI steering with target selection, obstacle probing, item collection, power-up use and stuck recovery.
+- Five clearly explained power-ups.
+- Third-person chase camera, health bars, ramps, collisions, respawns and a leaderboard.
+- Keyboard and mobile touch controls.
+
+## Arenas
+
+| Arena | Layout and visual identity |
+|---|---|
+| 🏚️ **Ruined Citadel** | A broken stone fortress courtyard with a central keep, archways, staggered ruined walls, rubble, tree-lined edges and jump ramps. |
+| 🏝️ **Palm Brawl Bay** | A tropical island built around a lagoon, with docks, boardwalks, palm trees, rock formations and beach huts. |
+| 🌆 **Neon Grid** | A cyberpunk city arena with tower clusters, an elevated central crossing, neon gates, light strips and ramps. |
+| ❄️ **Frost Yard** | A frozen maze with an ice lake, offset ice walls, crystal formations, snow mounds, pine trees and ramps. |
+
+The arenas no longer share one generic set of interior obstacles. Each has its own layout and pickup positions.
 
 ## Garage
 
-- ⚡ **Comet** — balanced kart.
-- 🏎️ **Speedster** — fast and agile.
-- 🛞 **Rally** — responsive steering.
-- 🚙 **Monster** — larger body and wheels.
+| Kart | Role | What makes it different |
+|---|---|---|
+| ⚡ **Comet** | Electric all-rounder | Balanced acceleration and grip, with a futuristic power spine and cyan underglow. |
+| 🏎️ **Speedster** | Pure speed | Lowest body, long nose, rear wing and highest top speed; lighter armour. |
+| 🛞 **Rally** | Handling specialist | Rally suspension, roof lights, reinforced details and the strongest cornering. |
+| 🚙 **Monster** | Heavy bruiser | Oversized wheels, reinforced bumpers and the most armour; slower steering. |
 
-The vehicles are procedurally modelled with Three.js geometry: chassis, cockpit, helmeted driver, spoilers, bumpers, exhausts, lights and rotating wheels.
+The garage displays the vehicle's role, description and relative speed, handling and armour ratings. Vehicle stats also affect gameplay.
 
-## Battle mode
+## Power-ups
 
-- Free-for-all match lasting **3 minutes**.
-- Solo mode with **six AI opponents** that drive around and seek mystery boxes.
-- Each kart has **100 HP** with a health bar above it.
-- A knockout triggers a cartoon burst and a respawn after **3 seconds**.
-- Mystery boxes respawn after **5 seconds**.
-- Third-person chase camera, ramps, arena collisions and impact screen shake.
-
-### Arcade power-ups
-
-Mystery boxes award one random non-weapon power-up:
+Collect a floating supply crate. It awards one random power-up. Press **Space** on a keyboard or **POWER** on mobile to activate it.
 
 | Power-up | Effect |
 |---|---|
-| ⚡ Turbo Dash | Temporary speed boost. |
-| 🫧 Bubble Guard | Temporary protective shield and a little HP recovery. |
-| 🔆 Bounce Pulse | Pushes nearby karts away. |
-| 🟢 Slime Slick | Leaves a slippery patch on the arena floor. |
-| 🧲 Pickup Magnet | Temporarily pulls nearby mystery boxes closer. |
+| ⚡ **Turbo Dash** | Adds a temporary speed boost for 3 seconds. |
+| 🫧 **Bubble Guard** | Grants a protective shield for 5.5 seconds and restores up to 10 armour. |
+| 🔆 **Bounce Pulse** | Pushes nearby opponents away and briefly disrupts their movement. |
+| 🟢 **Slime Slick** | Drops a slippery patch behind your kart. |
+| 🧲 **Pickup Magnet** | Attracts nearby supply crates for 6.5 seconds. |
+
+The in-game garage also explains every power-up before the match starts, and the HUD describes the one currently held.
+
+## Battle mode
+
+- Three-minute free-for-all.
+- Solo mode starts with six AI racers.
+- AI racers seek crates, chase opponents, steer around obstacles, activate suitable power-ups and attempt to recover when stuck.
+- Kart armour depends on the selected vehicle.
+- Knockouts trigger a cartoon burst and respawn after three seconds.
+- Supply crates respawn after five seconds.
+- Third-person chase camera, ramps, arena collisions, health bars and leaderboard.
 
 ## Controls
 
-| Action | Laptop/PC | Phone/tablet |
+| Action | Laptop / PC | Phone / tablet |
 |---|---|---|
 | Accelerate | W / ↑ | ▲ |
 | Reverse | S / ↓ | — |
@@ -64,14 +83,14 @@ Online play uses PeerJS/WebRTC. The current browser multiplayer is an experiment
 
 GitHub Actions deploys the static site to GitHub Pages after pushes to `main`.
 
-GitHub Pages source must be set to **Settings → Pages → Build and deployment → GitHub Actions**. The deployment workflow checks the embedded JavaScript syntax with Node before publishing.
+GitHub Pages source must be set to **Settings → Pages → Build and deployment → GitHub Actions**. The workflow checks the embedded JavaScript syntax with Node before publishing.
 
 ## Technology
 
 - Static `index.html`; no build step or backend required.
 - Three.js via jsDelivr.
 - PeerJS via unpkg for online rooms.
-- Procedural 3D arena geometry, vehicles, collectibles and effects.
+- Procedural 3D geometry, materials and textures for karts, arenas, collectibles and effects.
 
 An internet connection is required to load external libraries. GitHub Pages or peer-to-peer traffic may be blocked on some school/work networks; this project does not bypass network restrictions.
 
