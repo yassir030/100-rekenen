@@ -40,6 +40,9 @@ jobs:
           Path("/tmp/neon-kart-arena.mjs").write_text(match.group(1), encoding="utf-8")
           PY
           node --check /tmp/neon-kart-arena.mjs
+          cp src/rendering.js /tmp/neon-kart-rendering.mjs
+          node --check /tmp/neon-kart-rendering.mjs
+          test -s src/visual.css
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
