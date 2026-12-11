@@ -17,6 +17,13 @@
 .bottomHud{position:fixed;z-index:5;left:14px;bottom:15px;display:flex;align-items:flex-end;gap:10px;pointer-events:none}.hpPanel{padding:10px 12px;border-radius:14px;min-width:172px}.hpTop{display:flex;justify-content:space-between;font-size:10px;font-weight:900;margin-bottom:7px}.hpTrack{height:10px;border-radius:99px;background:#3a2434;overflow:hidden}.hpFill{height:100%;width:100%;background:linear-gradient(90deg,#ff647b,#ffda62,#44e2b9);border-radius:99px;transition:width .14s}.weaponBox{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:14px;min-width:190px}.weaponIcon{font-size:31px;filter:drop-shadow(0 3px 8px #0008)}.weaponName{font-size:12px;font-weight:1000}.weaponHint{font-size:9px;color:var(--muted);margin-top:2px}.weaponAmmo{margin-left:auto;font-size:17px;font-weight:1000;color:var(--gold)}
 .screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:linear-gradient(120deg,#061226cc,#07162a88);backdrop-filter:blur(7px)}.menu{width:min(920px,100%);max-height:93vh;overflow:auto;padding:clamp(18px,3vw,30px);border:1px solid #9edbff35;border-radius:24px;background:linear-gradient(145deg,#102b49f5,#07162cf5);box-shadow:0 24px 90px #0009}.hero{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--cyan);font-weight:1000}.hero h1{font-size:clamp(30px,5vw,51px);line-height:.95;letter-spacing:-.06em;margin:8px 0}.hero h1 span{color:#5bb7ff}.intro{max-width:440px;color:#acc3d7;line-height:1.55;font-size:13px;margin:9px 0 16px}.miniBadge{padding:8px 10px;border:1px solid #55dfe044;color:#a6fff0;background:#28d8c514;border-radius:10px;font-size:10px;font-weight:900;white-space:nowrap}.sectionTitle{font-size:11px;font-weight:1000;letter-spacing:.15em;color:#a6bfd4;margin:18px 0 9px}.mapGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.mapCard{position:relative;text-align:left;overflow:hidden;min-width:0;padding:0;border:1px solid #b1dbff24;border-radius:14px;background:#102842;color:#fff;transition:.15s}.mapCard.selected{border:2px solid var(--cyan);box-shadow:0 0 0 3px #38e7d51a,0 8px 28px #2ce5dc26}.mapArt{height:88px;position:relative;overflow:hidden}.mapArt:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,transparent 30%,#06142a99)}.mapArt svg{width:100%;height:100%;display:block}.mapInfo{padding:9px 10px}.mapName{font-weight:1000;font-size:12px}.mapSub{font-size:9px;color:#aac0d4;margin-top:3px;line-height:1.35}
 .carGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.carCard{border:1px solid #b1dbff24;border-radius:14px;padding:8px;background:#102842;color:#fff;text-align:left;min-width:0}.carCard.selected{border:2px solid #ffcf55;box-shadow:0 0 0 3px #ffcf5517}.carArt{height:80px;display:grid;place-items:center;border-radius:9px;background:radial-gradient(ellipse at 50% 70%,#2e6687,transparent 70%),linear-gradient(135deg,#122a46,#07152a)}.carArt svg{width:100%;height:100%}.carName{font-size:12px;font-weight:1000;margin:7px 2px 2px}.carStat{font-size:9px;color:#a8c0d3;margin:0 2px}
+.carDetail{margin-top:9px;padding:12px 14px;border:1px solid #b1dbff24;border-radius:13px;background:linear-gradient(110deg,#14314c,#0d2139);display:grid;grid-template-columns:1.2fr 2fr;gap:14px;align-items:center}
+.carDetailName{font-weight:1000;font-size:13px}.carDetailText{font-size:10px;line-height:1.45;color:#abc4d8;margin-top:3px}
+.statGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.statLine{font-size:9px;color:#aac0d4;font-weight:800}.statTrack{height:6px;border-radius:10px;background:#071528;margin-top:5px;overflow:hidden}.statFill{height:100%;border-radius:10px;background:linear-gradient(90deg,#35d9cb,#60b6ff)}
+.powerupGuide{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:9px}
+.powerupTip{padding:9px;border:1px solid #b1dbff20;border-radius:11px;background:#0d243b;min-width:0}
+.powerupTip strong{display:block;font-size:10px;margin-bottom:4px}.powerupTip span{font-size:9px;line-height:1.35;color:#a7bfd1;display:block}
+@media(max-width:760px){.carDetail{grid-template-columns:1fr;gap:8px}.powerupGuide{grid-template-columns:repeat(2,1fr)}.powerupTip:last-child{grid-column:span 2}}
 .menuBottom{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;align-items:end}.fieldLabel{display:block;color:#aac1d4;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}input,select{width:100%;background:#07182c;border:1px solid #b3d8f52b;color:#f4f9ff;padding:11px 12px;border-radius:10px;outline:none}input:focus,select:focus{border-color:var(--cyan)}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn{border:1px solid transparent;border-radius:11px;padding:12px 14px;font-weight:1000;color:#062031;background:linear-gradient(110deg,#3ce5d2,#55acff);transition:.15s}.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn.secondary{border-color:#b3d8f52b;color:#e5f4ff;background:#183754}.btn.pink{background:linear-gradient(110deg,#ff85bf,#ffcf67)}.btn.full{width:100%;margin-top:9px}
 .roomBox{display:none;margin-top:12px;padding:12px;border:1px solid #44dbc655;border-radius:12px;background:#29d6bf0d}.roomCode{font-weight:1000;color:var(--cyan);word-break:break-all}.status{font-size:10px;color:#9eb6cc;min-height:16px;margin-top:8px}.fineprint{font-size:9px;line-height:1.45;color:#7894ac;margin-top:15px}
 .hidden{display:none!important}.countdown{position:fixed;z-index:7;inset:0;display:grid;place-items:center;pointer-events:none;font-size:clamp(65px,18vw,140px);font-weight:1000;text-shadow:0 8px 40px #000c;color:white}
@@ -37,7 +44,7 @@
 <div class="leaderboard hidden" id="leaderboard"><div class="leader-title">🏆 ARENA LEADERBOARD</div><div id="leaderRows"></div></div>
 <div class="bottomHud hidden" id="bottomHud">
  <div class="hpPanel"><div class="hpTop"><span>❤️ ARMOR</span><span id="hpText">100 / 100</span></div><div class="hpTrack"><div class="hpFill" id="hpFill"></div></div></div>
- <div class="weaponBox"><div class="weaponIcon" id="weaponIcon">🎲</div><div><div class="weaponName" id="weaponName">Mystery Box</div><div class="weaponHint" id="weaponHint">Spatie / POWER om te gebruiken</div></div><div class="weaponAmmo" id="weaponAmmo">—</div></div>
+ <div class="weaponBox"><div class="weaponIcon" id="weaponIcon">🎁</div><div><div class="weaponName" id="weaponName">Geen power-up</div><div class="weaponHint" id="weaponHint">Pak een crate · druk daarna SPACE / POWER</div></div><div class="weaponAmmo" id="weaponAmmo">—</div></div>
 </div>
 <div class="countdown" id="countdown"></div>
 <div class="screen" id="menuScreen">
@@ -57,12 +64,15 @@
    <button class="carCard" data-car="rally"><div class="carArt"><svg viewBox="0 0 150 82"><path d="M18 53L23 38 47 33 55 19H101L119 34 135 44 138 59H13Z" fill="#ffc94e" stroke="#fff1bc" stroke-width="2"/><path d="M57 23H98L111 39H45Z" fill="#b7eaff"/><circle cx="39" cy="60" r="15" fill="#101c2d" stroke="#ffdc71" stroke-width="5"/><circle cx="117" cy="60" r="15" fill="#101c2d" stroke="#ffdc71" stroke-width="5"/><path d="M52 20L47 10H104L110 20" fill="#253850"/></svg></div><div class="carName">🛞 Rally</div><div class="carStat">Grip · wendbaar</div></button>
    <button class="carCard" data-car="monster"><div class="carArt"><svg viewBox="0 0 150 82"><path d="M21 45L33 29H112L129 43 139 57H11Z" fill="#9868f4" stroke="#e0ceff" stroke-width="2"/><path d="M49 28L58 17H100L111 30Z" fill="#bdeaff"/><circle cx="38" cy="60" r="18" fill="#101c2d" stroke="#b48bff" stroke-width="6"/><circle cx="117" cy="60" r="18" fill="#101c2d" stroke="#b48bff" stroke-width="6"/></svg></div><div class="carName">🚙 Monster</div><div class="carStat">Tanky · stevig</div></button>
   </div>
+  <div class="carDetail" id="carDetail"></div>
+  <div class="sectionTitle">03 / POWER-UPS — WAT DOEN ZE?</div>
+  <div class="powerupGuide"><div class="powerupTip"><strong>⚡ Turbo Dash</strong><span>3 seconden sneller rijden. Gebruik om in te halen of weg te komen.</span></div><div class="powerupTip"><strong>🫧 Bubble Guard</strong><span>Beschermt 5,5 seconden en herstelt 10 armor.</span></div><div class="powerupTip"><strong>🔆 Bounce Pulse</strong><span>Duwt nabije tegenstanders weg.</span></div><div class="powerupTip"><strong>🟢 Slime Slick</strong><span>Laat een gladde val achter je achter.</span></div><div class="powerupTip"><strong>🧲 Pickup Magnet</strong><span>Trekt kratjes 6,5 seconden naar je toe.</span></div></div>
   <div class="menuBottom">
    <div><label class="fieldLabel" for="playerName">Racenaam</label><input id="playerName" maxlength="16" value="Racer" autocomplete="nickname" placeholder="Kies een naam"></div>
    <div><div class="actions"><button class="btn" id="soloButton">⚔️ BOT BATTLE</button><button class="btn pink" id="createRoomButton">🌐 ONLINE ROOM</button></div><button class="btn secondary full" id="toggleJoin">Join met kamercode</button><div id="joinArea" class="hidden"><label class="fieldLabel" for="joinCode" style="margin-top:8px">Kamercode</label><div style="display:flex;gap:7px"><input id="joinCode" placeholder="Kamercode"><button class="btn" id="joinButton">JOIN</button></div></div></div>
   </div>
   <div class="roomBox" id="roomBox"><div class="fieldLabel">Deel deze roomcode met vrienden</div><div class="roomCode" id="roomCode">Verbinden…</div><div class="status" id="roomPlayers">Wachten op spelers…</div><button class="btn full" id="startOnline">START BATTLE</button></div>
-  <div class="status" id="status">Solo spelen start met zes computertegenstanders.</div>
+  <div class="status" id="status">Solo: 6 AI-racers die sturen, crates zoeken, obstakels ontwijken en power-ups gebruiken.</div>
   <div class="fineprint">Originele browsergame met eigen 3D-karts en arena's; geen Smash Karts-code, modellen of merkmateriaal. Multiplayer gebruikt PeerJS/WebRTC en kan door netwerkregels worden geblokkeerd.</div>
  </main>
 </div>
@@ -102,18 +112,19 @@ const ARENAS={
  frost:{name:"Frost Yard",sky:0xaddcf0,fog:0xb8deed,ground:0xddebf0,wall:0x718d9e,road:0xa9d0df,accent:0xffffff,theme:"frost"}
 };
 const CARS={
- comet:{name:"Comet",color:0x27dcd5,max:21,accel:23,steer:2.9,hp:100,scale:1},
- speedster:{name:"Speedster",color:0xf94d64,max:25,accel:25,steer:2.45,hp:100,scale:.95},
- rally:{name:"Rally",color:0xffc64a,max:22,accel:22,steer:3.45,hp:100,scale:1.03},
- monster:{name:"Monster",color:0x9b68f5,max:19,accel:26,steer:2.2,hp:100,scale:1.13}
+ comet:{name:"Comet",color:0x27dcd5,max:22,accel:23,steer:3.05,hp:105,handling:78,grip:76,style:"Electric all-rounder",description:"Een futuristische elektrische kart met snelle acceleratie en betrouwbare grip.",scale:1},
+ speedster:{name:"Speedster",color:0xf94d64,max:28,accel:26,steer:2.55,hp:90,handling:65,grip:62,style:"Pure speed",description:"Lange aerodynamische neus, lage cockpit en de hoogste topsnelheid. Minder vergevingsgezind in bochten.",scale:.95},
+ rally:{name:"Rally",color:0xffc64a,max:23,accel:23,steer:3.55,hp:105,handling:94,grip:96,style:"Rally specialist",description:"Hoge vering, brede banden en extra grip. Ideaal voor scherpe bochten en lastige arena's.",scale:1.03},
+ monster:{name:"Monster",color:0x9b68f5,max:20,accel:27,steer:2.35,hp:135,handling:56,grip:82,style:"Heavy bruiser",description:"Enorme banden, stevige bumpers en de meeste bepantsering. Zwaar, maar moeilijk af te stoppen.",scale:1.13}
 };
 const ABILITIES={
- dash:{name:"Turbo Dash",icon:"⚡",charges:2,hint:"Spatie / POWER · korte snelheidspuls"},
- bubble:{name:"Bubble Guard",icon:"🫧",charges:1,hint:"Spatie / POWER · tijdelijk beschermschild"},
- pulse:{name:"Bounce Pulse",icon:"🔆",charges:2,hint:"Spatie / POWER · duwt karts opzij"},
- slick:{name:"Slime Slick",icon:"🟢",charges:2,hint:"Spatie / POWER · laat een glad spoor achter"},
- magnet:{name:"Pickup Magnet",icon:"🧲",charges:1,hint:"Spatie / POWER · trekt mystery boxes aan"}
+ dash:{name:"Turbo Dash",icon:"⚡",charges:2,hint:"3 sec extra snelheid · ideaal om te ontsnappen of in te halen"},
+ bubble:{name:"Bubble Guard",icon:"🫧",charges:1,hint:"5,5 sec schild + 10 HP herstel · bescherm jezelf bij botsingen"},
+ pulse:{name:"Bounce Pulse",icon:"🔆",charges:2,hint:"Duwt tegenstanders binnen 11 meter weg en verstoort hun besturing"},
+ slick:{name:"Slime Slick",icon:"🟢",charges:2,hint:"Laat een gladde val achter je kart achter · tegenstanders verliezen grip"},
+ magnet:{name:"Pickup Magnet",icon:"🧲",charges:1,hint:"6,5 sec lang worden mystery boxes naar je toe getrokken"}
 };
+
 const world=new THREE.Group();scene.add(world);
 let arenaId="ruins",carId="comet",arenaData=ARENAS[arenaId];
 const colliders=[],ramps=[],itemBoxes=[],slimePatches=[],particles=[];
@@ -121,7 +132,7 @@ const players=new Map(),meshes=new Map(),healthSprites=new Map(),connections=new
 const keys=new Set(),touch={left:false,right:false,gas:false,brake:false,ability:false,boost:false};
 let gameRunning=false,localId="local",localName="Racer",timeLeft=180,lastTick=performance.now(),cameraShake=0,lastSync=0;
 let peer=null,role="solo",hostConnection=null,guestCount=0,netStartAt=0,roundEnded=false;
-const MAP_SIZE=52,HALF=MAP_SIZE/2;
+const MAP_SIZE=84,HALF=MAP_SIZE/2;
 function clearGroup(g){while(g.children.length){const c=g.children.pop();c.parent=null;c.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});}}
 function addBlock(group,x,y,z,w,h,d,color,collide=true,opts={}){
  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,.82,opts.metalness||0));
@@ -131,10 +142,22 @@ function addBlock(group,x,y,z,w,h,d,color,collide=true,opts={}){
  if(collide)colliders.push({x,z,r:Math.max(w,d)*.58,halfX:w/2,halfZ:d/2,yMax:h+1,shape:"box"});
  return mesh;
 }
-function addTree(group,x,z,scale,snow=false){
- const t=new THREE.Mesh(new THREE.CylinderGeometry(.16,.23,1.5,7),mat(0x76513d));t.position.set(x,.75,z);t.castShadow=true;group.add(t);
- for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.05-i*.17,1.9,7),mat(snow?0xf0fbff:[0x226a4b,0x328354,0x438e59][i]));c.position.set(x,1.45+i*.72,z);c.castShadow=true;group.add(c);}
+function addTree(group,x,z,scale=1,snow=false){
+ const bark=mat(snow?0x6d8290:0x76513d,.94);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13*scale,.24*scale,2.1*scale,9),bark);
+ trunk.position.set(x,1.05*scale,z);trunk.castShadow=true;group.add(trunk);
+ for(let i=0;i<4;i++){
+  const radius=(1.15-i*.17)*scale,height=1.95*scale;
+  const crown=new THREE.Mesh(new THREE.ConeGeometry(radius,height,9),mat(snow?[0xf5fcff,0xd7edf5,0xeaf8ff,0xffffff][i]:[0x1d6547,0x277950,0x368a58,0x4c9a62][i],.92));
+  crown.position.set(x,(1.55+i*.68)*scale,z);crown.castShadow=true;group.add(crown);
+ }
+ // Small low branches give the tree a less toy-like silhouette.
+ for(const side of [-1,1]){
+  const branch=new THREE.Mesh(new THREE.CylinderGeometry(.045*scale,.09*scale,1.0*scale,6),bark);
+  branch.position.set(x+side*.36*scale,1.1*scale,z);branch.rotation.z=side*.65;group.add(branch);
+ }
 }
+
 function addPalm(group,x,z){
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.28,4,7),mat(0x8e633d));trunk.position.set(x,2,z);trunk.rotation.z=.12;group.add(trunk);
  for(let i=0;i<6;i++){const leaf=new THREE.Mesh(new THREE.ConeGeometry(.42,3.8,5),mat(0x2d945c));leaf.position.set(x+Math.cos(i*Math.PI/3)*1.25,4.2,z+Math.sin(i*Math.PI/3)*1.25);leaf.rotation.z=Math.PI/2;leaf.rotation.y=i*Math.PI/3;group.add(leaf);}
@@ -149,44 +172,107 @@ function addRamp(group,x,z,rotation,color){
  const stripe=new THREE.Mesh(new THREE.BoxGeometry(7.8,.05,.22),mat(0xffe6a3,.3));stripe.position.set(x,.98,z);stripe.rotation.y=rotation;group.add(stripe);
  ramps.push({x,z,r:5.8});
 }
+function makeArenaFloorTexture(){
+ const c=document.createElement("canvas");c.width=512;c.height=512;const ctx=c.getContext("2d");
+ const palettes={
+  ruins:["#887b69","#756b5b"],island:["#d9c18c","#cbb17a"],neon:["#202c48","#263653"],frost:["#d8eaf1","#c5dce7"]
+ };
+ const colors=palettes[arenaId]||palettes.ruins;ctx.fillStyle=colors[0];ctx.fillRect(0,0,512,512);
+ for(let i=0;i<8500;i++){const x=Math.random()*512,y=Math.random()*512,a=.035+Math.random()*.09;ctx.fillStyle="rgba(255,255,255,"+a+")";ctx.fillRect(x,y,1+Math.random()*3,1+Math.random()*2);}
+ if(arenaId==="ruins"){
+  ctx.strokeStyle="rgba(42,34,26,.17)";ctx.lineWidth=3;
+  for(let y=0;y<512;y+=64){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(512,y);ctx.stroke();}
+  for(let y=0;y<512;y+=64)for(let x=(y/64%2)*32;x<512;x+=64){ctx.strokeRect(x,y,64,64);}
+ }else if(arenaId==="island"){
+  ctx.strokeStyle="rgba(255,255,255,.13)";ctx.lineWidth=2;
+  for(let i=0;i<80;i++){const x=Math.random()*512,y=Math.random()*512;ctx.beginPath();ctx.arc(x,y,2+Math.random()*14,0,Math.PI*2);ctx.stroke();}
+ }else if(arenaId==="neon"){
+  ctx.strokeStyle="rgba(82,231,236,.17)";ctx.lineWidth=2;
+  for(let i=0;i<=512;i+=64){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,512);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(512,i);ctx.stroke();}
+ }else{
+  ctx.strokeStyle="rgba(75,132,165,.16)";ctx.lineWidth=2;
+  for(let i=0;i<30;i++){const x=Math.random()*512,y=Math.random()*512;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.random()*80-40,y+Math.random()*80-40);ctx.stroke();}
+ }
+ const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(7,7);texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return texture;
+}
+function addArenaRing(x,z,radius,color,y=1){
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,.16,10,64),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:arenaId==="neon"?.85:.12,roughness:.48}));
+ ring.rotation.x=Math.PI/2;ring.position.set(x,y,z);world.add(ring);return ring;
+}
+function addRuinArch(x,z,rotation=0){
+ const stone=mat(0xb7a17e,.92);
+ for(const side of [-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(1.35,5.6,1.5),stone);p.position.set(x+side*3.1,2.8,z);p.castShadow=true;p.receiveShadow=true;p.rotation.y=rotation;world.add(p);colliders.push({x:x+side*3.1,z,r:1.3,shape:"circle"});}
+ const lintel=new THREE.Mesh(new THREE.BoxGeometry(7.5,1.2,1.7),stone);lintel.position.set(x,5.8,z);lintel.rotation.y=rotation;lintel.castShadow=true;world.add(lintel);
+}
+function addIceCrystal(x,z,h=6){
+ const crystal=new THREE.Mesh(new THREE.ConeGeometry(1.7,h,6),new THREE.MeshPhysicalMaterial({color:0x9beaff,roughness:.16,metalness:.1,transparent:true,opacity:.88,clearcoat:1,emissive:0x174c73,emissiveIntensity:.28}));
+ crystal.position.set(x,h/2,z);crystal.rotation.y=Math.random()*Math.PI;crystal.castShadow=true;world.add(crystal);colliders.push({x,z,r:1.4,shape:"circle"});
+ const shard=new THREE.Mesh(new THREE.ConeGeometry(.75,h*.62,5),mat(0xf1fdff,.12,.12));shard.position.set(x+1.15,h*.31,z+.5);shard.rotation.z=.2;world.add(shard);
+}
+function addDock(x,z,length=13,rotation=0){
+ const dock=new THREE.Group();dock.position.set(x,.12,z);dock.rotation.y=rotation;world.add(dock);
+ const wood=mat(0x926b45,.86),darkWood=mat(0x60472f,.9);
+ const deck=new THREE.Mesh(new THREE.BoxGeometry(3.6,.38,length),wood);deck.position.y=.2;deck.castShadow=true;dock.add(deck);
+ for(let i=0;i<13;i++){const plank=new THREE.Mesh(new THREE.BoxGeometry(3.45,.045,.08),darkWood);plank.position.set(0,.42,-length/2+i*length/12);dock.add(plank);}
+ for(const xSide of [-1,1])for(const zSide of [-1,1]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,2.1,8),darkWood);post.position.set(xSide*1.35,-.45,zSide*(length/2-.6));dock.add(post);}
+ return dock;
+}
 function buildArena(id){
  arenaId=ARENAS[id]?id:"ruins";arenaData=ARENAS[arenaId];
  clearGroup(world);colliders.length=0;ramps.length=0;itemBoxes.forEach(b=>world.remove(b.mesh));itemBoxes.length=0;
  scene.background.setHex(arenaData.sky);scene.fog.color.setHex(arenaData.fog);hemi.groundColor.setHex(arenaData.ground);
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(150,150),mat(arenaData.ground));floor.rotation.x=-Math.PI/2;floor.position.y=-.12;floor.receiveShadow=true;world.add(floor);
- const gridColor=arenaId==="neon"?0x556ca4:0xffffff;
- for(let i=-50;i<=50;i+=5){const p1=new THREE.Vector3(i,.015,-50),p2=new THREE.Vector3(i,.015,50);const p3=new THREE.Vector3(-50,.015,i),p4=new THREE.Vector3(50,.015,i);world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p1,p2]),new THREE.LineBasicMaterial({color:gridColor,transparent:true,opacity:.11})));world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p3,p4]),new THREE.LineBasicMaterial({color:gridColor,transparent:true,opacity:.11})));}
- const wall=arenaData.wall;
- addBlock(world,0,0,-HALF,MAP_SIZE,7,2,wall,true);addBlock(world,0,0,HALF,MAP_SIZE,7,2,wall,true);addBlock(world,-HALF,0,0,2,7,MAP_SIZE,wall,true);addBlock(world,HALF,0,0,2,7,MAP_SIZE,wall,true);
- const accentMat=new THREE.MeshBasicMaterial({color:arenaData.accent});
- for(const x of [-21,-7,7,21]){const strip=new THREE.Mesh(new THREE.BoxGeometry(.35,.15,.4),accentMat);strip.position.set(x,.6,-HALF+1.1);world.add(strip);}
- if(arenaId==="ruins"){
-  for(const [x,z,w,h,d] of [[-19,-16,8,7,5],[18,-18,7,10,6],[-20,17,7,8,6],[19,17,8,6,6],[-2,-21,9,5,4],[2,21,10,7,4]])addBlock(world,x,0,z,w,h,d,wall,true);
-  for(const [x,z] of [[-11,4],[12,-5],[-5,15],[7,10],[-14,-10],[14,12]]){addBlock(world,x,0,z,3.4,4,3.4,0xb49b77,true);const cap=new THREE.Mesh(new THREE.ConeGeometry(2.5,1.4,4),mat(0xd0b184));cap.position.set(x,4.8,z);cap.rotation.y=Math.PI/4;world.add(cap);}
-  addRamp(world,-8,-4,.4,0xc9a66f);addRamp(world,10,7,-.5,0xc9a66f);
-  for(let i=0;i<16;i++){const x=(Math.random()-.5)*95,z=(Math.random()-.5)*95;if(Math.abs(x)>28||Math.abs(z)>28)addTree(world,x,z,.8);}
- }else if(arenaId==="island"){
-  for(let i=0;i<22;i++){const a=i/22*Math.PI*2,r=35;addPalm(world,Math.cos(a)*r,Math.sin(a)*r);}
-  for(const [x,z] of [[-16,-11],[16,-12],[-17,14],[16,15],[0,-19],[0,20]]){const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(3.6,0),mat(0x8b8068));rock.position.set(x,2,z);rock.scale.y=.7;rock.castShadow=true;world.add(rock);colliders.push({x,z,r:3.2,shape:"circle"});}
-  for(const [x,z] of [[-10,0],[11,1]])addRamp(world,x,z,x>0?-.3:.3,0xdeb879);
-  for(const [x,z] of [[-27,0],[27,0],[0,-26],[0,26]]){const pier=addBlock(world,x,0,z,9,1.4,7,0x916a45,true);for(let n=-1;n<=1;n++){const post=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,3,7),mat(0x785337));post.position.set(x+n*2.7,-.7,z);world.add(post);}}
- }else if(arenaId==="neon"){
-  for(const [x,z,h] of [[-22,-18,15],[22,-17,20],[-23,18,14],[23,18,18]])addNeonTower(world,x,z,h,[0x45e9eb,0xff55c7,0x7d7bff,0x57f7a4][Math.floor(Math.random()*4)]);
-  for(const [x,z] of [[-12,-9],[13,-9],[-13,11],[13,11],[0,-20],[0,20]])addBlock(world,x,0,z,4,5,5,0x3c4774,true);
-  for(const [x,z] of [[-5,-13],[7,13]])addRamp(world,x,z,.2,0x5c6e9b);
-  const bridge=addBlock(world,0,4,0,16,1,5,0x29375e,false);bridge.position.y=4;
-  for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(16,.7,.25),mat(0x53e8df,.4,.4));rail.position.set(0,5,side*2.5);world.add(rail);}
-  const loopRing=new THREE.Mesh(new THREE.TorusGeometry(8,.42,10,36),new THREE.MeshStandardMaterial({color:0xff4ed2,emissive:0x8c1469,emissiveIntensity:1.4}));loopRing.position.set(0,8,-20);world.add(loopRing);
- }else{
-  for(const [x,z] of [[-18,-16],[18,-16],[-18,16],[18,16],[0,-23],[0,23]]){const ice=new THREE.Mesh(new THREE.DodecahedronGeometry(4,0),mat(0xe9fbff,.25));ice.position.set(x,2,z);ice.scale.y=1.35;world.add(ice);colliders.push({x,z,r:3.1,shape:"circle"});}
-  for(let i=0;i<20;i++){const a=i/20*Math.PI*2,r=37;addTree(world,Math.cos(a)*r,Math.sin(a)*r,1.0,true);}
-  addRamp(world,-9,0,.25,0xe7fbff);addRamp(world,10,5,-.4,0xe7fbff);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(118,118),new THREE.MeshStandardMaterial({map:makeArenaFloorTexture(),color:0xffffff,roughness:.96}));
+ floor.rotation.x=-Math.PI/2;floor.position.y=-.14;floor.receiveShadow=true;world.add(floor);
+ const wall=arenaData.wall,edge=HALF;
+ // Continuous perimeter wall, dressed differently in every arena.
+ addBlock(world,0,0,-edge,MAP_SIZE,8,2.2,wall,true);addBlock(world,0,0,edge,MAP_SIZE,8,2.2,wall,true);
+ addBlock(world,-edge,0,0,2.2,8,MAP_SIZE,wall,true);addBlock(world,edge,0,0,2.2,8,MAP_SIZE,wall,true);
+ for(const v of [-1,1])for(const h of [-1,1]){
+  const pillar=addBlock(world,v*(edge-1.3),0,h*(edge-1.3),3.2,9,3.2,arenaId==="neon"?0x293d68:wall,true);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(2.35,1.2,4),mat(arenaId==="frost"?0xeaffff:arenaData.accent));cap.position.set(v*(edge-1.3),9.2,h*(edge-1.3));cap.rotation.y=Math.PI/4;world.add(cap);
  }
- // Arena cover, crates, low barriers and jump pads.
- const coverColor=arenaId==="neon"?0x465b86:arenaId==="frost"?0x91bacb:arenaId==="island"?0x96714b:0x88765e;
- const positions=[[-8,10],[9,-7],[-21,1],[21,-2],[-2,-16],[3,17],[-16,-19],[17,18]];
- positions.forEach((v,i)=>{if(i%2===0)addBlock(world,v[0],0,v[1],5,2.1,2.4,coverColor,true);else addBlock(world,v[0],0,v[1],2.4,2.2,5,coverColor,true);});
- for(const [x,z] of [[-24,-9],[24,9],[-9,24],[9,-24]])addRamp(world,x,z,Math.atan2(z,x),arenaData.accent);
+ if(arenaId==="ruins"){
+  // A broken fortress courtyard: central keep, archways, staggered walls and rubble lanes.
+  addBlock(world,0,0,0,10,1.5,8,0x8c785f,true);
+  addBlock(world,0,1.5,0,6.6,5.2,5.2,0xa48d6d,true);
+  for(const [x,z] of [[-5,-4],[5,-4],[-5,4],[5,4]]){const col=addBlock(world,x,0,z,1.3,5.5,1.3,0xc0a782,true);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.42,8),mat(0xd2bd98));cap.position.set(x,5.6,z);world.add(cap);}
+  addRuinArch(-24,0,.05);addRuinArch(24,0,Math.PI+.05);
+  for(const [x,z,w,h,d,r] of [[-24,-20,12,5,3,-.13],[23,-20,10,7,3,.1],[-23,20,11,4,3,.18],[23,20,13,6,3,-.15],[-9,-25,3,6,12,.1],[10,25,3,5,13,-.1],[-31,1,5,4,12,0],[31,-2,5,4,12,0]]){
+   const b=addBlock(world,x,0,z,w,h,d,0x85745e,true,{rotation:r});
+   for(let j=0;j<3;j++){const chip=new THREE.Mesh(new THREE.DodecahedronGeometry(.7+Math.random()*.6,0),mat(0xb5a080));chip.position.set(x+(Math.random()-.5)*w, h+.2+Math.random()*.5,z+(Math.random()-.5)*d);chip.castShadow=true;world.add(chip);}
+  }
+  for(const [x,z] of [[-13,-13],[13,-13],[-13,13],[13,13],[-31,-29],[31,29]]){const rubble=new THREE.Mesh(new THREE.DodecahedronGeometry(2.4,1),mat(0x9a896f));rubble.position.set(x,1.1,z);rubble.scale.y=.7;rubble.rotation.set(.3,.5,.2);rubble.castShadow=true;world.add(rubble);colliders.push({x,z,r:1.9,shape:"circle"});}
+  addRamp(world,-10,-17,.3,0xc9a66f);addRamp(world,11,17,-.35,0xc9a66f);addRamp(world,-31,10,.2,0xc9a66f);addRamp(world,31,-10,-.2,0xc9a66f);
+  for(let i=0;i<24;i++){const a=i/24*Math.PI*2,r=35;addTree(world,Math.cos(a)*r,Math.sin(a)*r,.78,false);}
+ }else if(arenaId==="island"){
+  // A tropical archipelago layout with a lagoon, boardwalks, docks, rock stacks and palms.
+  const lagoon=new THREE.Mesh(new THREE.CircleGeometry(11,64),new THREE.MeshPhysicalMaterial({color:0x16a8c9,roughness:.22,metalness:.05,transparent:true,opacity:.86,clearcoat:1}));
+  lagoon.rotation.x=-Math.PI/2;lagoon.position.y=.03;world.add(lagoon);colliders.push({x:0,z:0,r:10.4,shape:"circle"});
+  for(let i=0;i<5;i++){const wave=new THREE.Mesh(new THREE.TorusGeometry(3+i*1.5,.055,6,64),new THREE.MeshBasicMaterial({color:0xa8f6ff,transparent:true,opacity:.38-i*.045}));wave.rotation.x=Math.PI/2;wave.position.y=.11;world.add(wave);}
+  for(const [x,z,r] of [[-20,-17,4],[20,-17,4],[-20,18,4],[20,18,4],[-34,0,3.8],[34,0,3.8]]){const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(r,1),mat(0x887b65,.95));rock.position.set(x,1.8,z);rock.scale.y=.65;rock.rotation.set(.2,.4,.1);rock.castShadow=true;world.add(rock);colliders.push({x,z,r:r*.75,shape:"circle"});}
+  addDock(-14,0,15,Math.PI/2);addDock(14,0,15,Math.PI/2);addDock(0,-25,13,0);addDock(0,25,13,0);
+  for(const [x,z,rot] of [[-9,-22,.4],[9,22,-.4],[-29,-15,.2],[29,15,-.2]])addRamp(world,x,z,rot,0xd9b477);
+  for(let i=0;i<30;i++){const a=i/30*Math.PI*2,r=34+(i%3)*1.2;addPalm(world,Math.cos(a)*r,Math.sin(a)*r);}
+  for(const [x,z] of [[-29,-28],[29,-28],[-29,28],[29,28]]){const hut=addBlock(world,x,0,z,7,3.2,6,0x9a7046,true);const roof=new THREE.Mesh(new THREE.ConeGeometry(5.4,2.6,4),mat(0xb9573e));roof.position.set(x,4.6,z);roof.rotation.y=Math.PI/4;world.add(roof);}
+ }else if(arenaId==="neon"){
+  // A cyberpunk grid with elevated crossings, tower clusters, light gates and a central overpass.
+  for(const [x,z,h,color] of [[-32,-28,18,0x45e9eb],[32,-28,24,0xff55c7],[-32,28,21,0x7d7bff],[32,28,17,0x57f7a4],[-18,-35,12,0x45e9eb],[18,35,13,0xff55c7]])addNeonTower(world,x,z,h,color);
+  for(const [x,z,w,d] of [[-18,-17,7,7],[18,-17,7,7],[-18,17,7,7],[18,17,7,7],[-1,-31,4,9],[1,31,4,9]])addBlock(world,x,0,z,w,7,d,0x303d6b,true);
+  const bridge=new THREE.Mesh(new THREE.BoxGeometry(25,1.1,7),mat(0x29375e,.45,.5));bridge.position.set(0,5.5,0);bridge.castShadow=true;world.add(bridge);
+  for(const side of [-1,1]){const rail=new THREE.Mesh(new THREE.BoxGeometry(25,.8,.25),new THREE.MeshStandardMaterial({color:0x53e8df,emissive:0x147c84,emissiveIntensity:1.4,metalness:.45}));rail.position.set(0,6.2,side*3.5);world.add(rail);}
+  for(const [x,z] of [[-12,-9],[12,9],[-30,8],[30,-8]])addRamp(world,x,z,Math.atan2(z,x),0x526fa6);
+  for(const [x,z,color] of [[-28,0,0x42f5e7],[28,0,0xff52ce],[0,-35,0x9075ff],[0,35,0x5cf7a7]]){const gate=new THREE.Mesh(new THREE.TorusGeometry(4,.28,12,40),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.5,metalness:.3}));gate.position.set(x,4,z);gate.rotation.y=Math.PI/2;world.add(gate);}
+  for(let i=-4;i<=4;i++){const dash=new THREE.Mesh(new THREE.BoxGeometry(.22,.035,3),new THREE.MeshBasicMaterial({color:i%2?0x42f5e7:0xff55c7}));dash.position.set(i*4,.03,-41);world.add(dash);const dash2=dash.clone();dash2.position.z=41;world.add(dash2);}
+ }else{
+  // Frost maze: frozen lake, offset ice walls, blue crystal fields and snow-pine clusters.
+  const lake=new THREE.Mesh(new THREE.CircleGeometry(12,64),new THREE.MeshPhysicalMaterial({color:0xa9e8ff,roughness:.12,metalness:.08,transparent:true,opacity:.9,clearcoat:1}));lake.rotation.x=-Math.PI/2;lake.position.y=.02;world.add(lake);colliders.push({x:0,z:0,r:11.2,shape:"circle"});
+  for(const [x,z,w,h,d,rot] of [[-21,-18,15,5,3,.2],[21,-18,15,5,3,-.2],[-21,18,15,5,3,-.2],[21,18,15,5,3,.2],[-34,0,3,7,18,.1],[34,0,3,7,18,-.1],[0,-34,18,4,3,.1],[0,34,18,4,3,-.1]])addBlock(world,x,0,z,w,h,d,0x9fc3d2,true,{rotation:rot});
+  for(const [x,z,h] of [[-13,-28,7],[13,-28,9],[-28,13,8],[28,13,7],[-13,28,8],[13,28,7],[-33,-30,6],[33,30,7]])addIceCrystal(x,z,h);
+  for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=35;addTree(world,Math.cos(a)*r,Math.sin(a)*r,1.0,true);}
+  for(const [x,z] of [[-11,-15],[11,15],[-31,12],[31,-12]])addRamp(world,x,z,.2,0xe8fbff);
+  for(const [x,z] of [[-29,-29],[29,-29],[-29,29],[29,29]]){const mound=new THREE.Mesh(new THREE.SphereGeometry(3.2,14,10),mat(0xe9f7fc,.95));mound.scale.y=.55;mound.position.set(x,1,z);world.add(mound);colliders.push({x,z,r:2.4,shape:"circle"});}
+ }
+ // Distinctly placed supply crates: routes differ between arenas.
  makeItemBoxes();
 }
 function makeQuestionTexture(){
@@ -198,36 +284,136 @@ function makeQuestionTexture(){
 }
 const questionTexture=makeQuestionTexture();
 function makeItemBoxes(){
- for(const [x,z] of [[-27,-24],[-10,-25],[11,-24],[27,-19],[-26,18],[-11,25],[10,25],[27,19],[0,0],[-1,12],[13,0],[-14,0]]){
-  const group=new THREE.Group();const box=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.8,1.8),new THREE.MeshStandardMaterial({map:questionTexture,metalness:.1,roughness:.28}));box.castShadow=true;group.add(box);
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.12,.07,8,22),new THREE.MeshBasicMaterial({color:0xffed89}));group.add(ring);
-  group.position.set(x,1.8,z);world.add(group);itemBoxes.push({mesh:group,x,z,active:true,respawn:0,phase:Math.random()*6});
- }
+ const layouts={
+  ruins:[[-33,-25],[-17,-32],[0,-30],[18,-32],[34,-22],[-34,0],[-18,-8],[18,8],[34,0],[-31,24],[-14,31],[0,27],[17,32],[32,24]],
+  island:[[-34,-20],[-23,-28],[-15,-8],[15,-8],[23,-28],[34,-20],[-34,20],[-23,28],[-15,8],[15,8],[23,28],[34,20],[0,-18],[0,18]],
+  neon:[[-35,-16],[-26,-34],[-12,-22],[12,-22],[26,-34],[35,-16],[-35,16],[-26,34],[-12,22],[12,22],[26,34],[35,16],[0,-34],[0,34]],
+  frost:[[-34,-22],[-25,-33],[-14,-21],[14,-21],[25,-33],[34,-22],[-34,22],[-25,33],[-14,21],[14,21],[25,33],[34,22],[0,-26],[0,26]]
+ };
+ (layouts[arenaId]||layouts.ruins).forEach(([x,z],index)=>{
+  const group=new THREE.Group();
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(1.22,1.35,.22,6),mat(0x18263c,.35,.4));base.position.y=-.9;group.add(base);
+  const box=new THREE.Mesh(new THREE.BoxGeometry(1.45,1.45,1.45),new THREE.MeshStandardMaterial({map:questionTexture,metalness:.18,roughness:.25,emissive:0x172b44,emissiveIntensity:.2}));box.castShadow=true;group.add(box);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.075,10,32),new THREE.MeshStandardMaterial({color:arenaData.accent,emissive:arenaData.accent,emissiveIntensity:.75,metalness:.5}));group.add(ring);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,2.2,8),new THREE.MeshBasicMaterial({color:arenaData.accent,transparent:true,opacity:.5}));beam.position.y=.3;group.add(beam);
+  group.position.set(x,1.8,z);world.add(group);itemBoxes.push({mesh:group,x,z,active:true,respawn:0,phase:index*.77});
+ });
 }
+
 function createKart(carKey,colorOverride){
- const cfg=CARS[carKey]||CARS.comet,root=new THREE.Group(),paint=mat(colorOverride||cfg.color,.3,.2),dark=mat(0x111a2b,.7),glass=new THREE.MeshPhysicalMaterial({color:0x173b58,roughness:.13,metalness:.22,clearcoat:1});
+ const cfg=CARS[carKey]||CARS.comet,root=new THREE.Group(),paint=new THREE.MeshPhysicalMaterial({color:colorOverride||cfg.color,roughness:.28,metalness:.32,clearcoat:1,clearcoatRoughness:.18});
+ const dark=mat(0x101a2a,.68,.18),rubber=mat(0x11151e,.95),chrome=mat(0x9ab4c5,.24,.82),glass=new THREE.MeshPhysicalMaterial({color:0x16415f,roughness:.12,metalness:.22,transparent:true,opacity:.9,clearcoat:1});
+ const glow=new THREE.MeshStandardMaterial({color:cfg.color,emissive:cfg.color,emissiveIntensity:.72,roughness:.25,metalness:.3});
  const monster=carKey==="monster",rally=carKey==="rally",speed=carKey==="speedster";
- const width=monster?2.15:1.55,length=speed?3.0:2.55,height=monster?.82:.48;
- const chassis=new THREE.Mesh(new THREE.BoxGeometry(width,height,length),paint);chassis.position.y=monster?1.0:.67;chassis.castShadow=true;root.add(chassis);
- const bonnet=new THREE.Mesh(new THREE.BoxGeometry(width*.88,.28,speed?1.25:.9),paint);bonnet.position.set(0,monster?1.28:.89,.82);bonnet.castShadow=true;root.add(bonnet);
- const cockpit=new THREE.Mesh(new THREE.BoxGeometry(.95,.62,1.03),glass);cockpit.position.set(0,monster?1.62:1.28,-.35);root.add(cockpit);
- const seat=new THREE.Mesh(new THREE.BoxGeometry(.86,.35,.72),dark);seat.position.set(0,1.0,-.52);root.add(seat);
- const driver=new THREE.Group();const suit=new THREE.Mesh(new THREE.SphereGeometry(.43,12,10),mat(0x263957));suit.scale.set(.85,1.15,.8);suit.position.y=1.56;driver.add(suit);
- const helmet=new THREE.Mesh(new THREE.SphereGeometry(.43,16,12),paint);helmet.position.y=2.12;helmet.castShadow=true;driver.add(helmet);
- const visor=new THREE.Mesh(new THREE.BoxGeometry(.58,.17,.12),glass);visor.position.set(0,2.13,.37);driver.add(visor);root.add(driver);
- const wheelRadius=monster?.55:rally?.43:.37,wheelGeo=new THREE.CylinderGeometry(wheelRadius,wheelRadius,.38,16),wheels=[];
- for(const x of [-width*.59,width*.59])for(const z of [-.88,.92]){
-  const wheelGroup=new THREE.Group();wheelGroup.position.set(x,wheelRadius,z);const tyre=new THREE.Mesh(wheelGeo,dark);tyre.rotation.z=Math.PI/2;tyre.castShadow=true;wheelGroup.add(tyre);
-  const hub=new THREE.Mesh(new THREE.CylinderGeometry(wheelRadius*.43,wheelRadius*.43,.405,12),mat(cfg.color,.35,.7));hub.rotation.z=Math.PI/2;wheelGroup.add(hub);root.add(wheelGroup);wheels.push(wheelGroup);
+ const width=monster?2.45:rally?1.86:1.72,length=speed?3.7:monster?3.0:rally?3.05:3.25;
+ const wheelRadius=monster?.66:rally?.48:.42;
+ const add=(geo,material,x,y,z,rx=0,ry=0,rz=0,parent=root)=>{
+  const mesh=new THREE.Mesh(geo,material);mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+ };
+ // Low undertray and a sculpted, bevelled body shell replace the old rectangular brick.
+ add(new THREE.BoxGeometry(width*.78,.3,length*.88),dark,0,.48,0);
+ const shell=new THREE.Shape();
+ shell.moveTo(-width*.47,.49);shell.quadraticCurveTo(-width*.59,.56,-width*.54,.76);
+ shell.quadraticCurveTo(-width*.52,1.08,-width*.27,1.13);
+ shell.quadraticCurveTo(0,1.19,width*.27,1.13);
+ shell.quadraticCurveTo(width*.52,1.08,width*.54,.76);
+ shell.quadraticCurveTo(width*.59,.56,width*.47,.49);
+ shell.quadraticCurveTo(0,.39,-width*.47,.49);
+ const bodyGeo=new THREE.ExtrudeGeometry(shell,{depth:length,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.095,bevelThickness:.075});
+ bodyGeo.translate(0,0,-length/2);
+ add(bodyGeo,paint,0,0,0);
+ // Rounded front nose and rear engine cover create a smooth silhouette in motion.
+ add(new THREE.SphereGeometry(1,24,16),paint,0,.78,length*.34,0,0,0).scale.set(width*.43,.27,.54);
+ add(new THREE.SphereGeometry(1,20,14),dark,0,.78,-length*.37,0,0,0).scale.set(width*.38,.24,.39);
+ // Front splitter, rear diffuser and sculpted side skirts.
+ add(new THREE.BoxGeometry(width*1.02,.16,.34),dark,0,.48,length*.48);
+ add(new THREE.BoxGeometry(width*.88,.18,.38),dark,0,.43,-length*.48);
+ for(const side of [-1,1]){
+  add(new THREE.BoxGeometry(.16,.24,length*.65),dark,side*(width*.47),.55,0,0,0,side*.08);
+  add(new THREE.Mesh(new THREE.BoxGeometry(.075,.12,length*.55),glow),glow,side*(width*.54),.72,0);
  }
- const spoiler=new THREE.Group();const wing=new THREE.Mesh(new THREE.BoxGeometry(width*.92,.17,.28),dark);wing.position.y=1.78;wing.position.z=-1.05;spoiler.add(wing);
- for(const x of [-width*.3,width*.3]){const support=new THREE.Mesh(new THREE.BoxGeometry(.1,.55,.12),dark);support.position.set(x,1.52,-1.05);spoiler.add(support);}root.add(spoiler);
- const bumper=new THREE.Mesh(new THREE.BoxGeometry(width*1.04,.2,.22),dark);bumper.position.set(0,.64,1.32);root.add(bumper);
- for(const x of [-.48,.48]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.28,.14,.08),new THREE.MeshBasicMaterial({color:0xeaffff}));lamp.position.set(x,.94,1.3);root.add(lamp);}
- for(const x of [-.44,.44]){const exhaust=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,.55,10),mat(0x758697,.3,.8));exhaust.rotation.x=Math.PI/2;exhaust.position.set(x,.76,-1.36);root.add(exhaust);}
- if(rally||monster){const rack=new THREE.Mesh(new THREE.BoxGeometry(width*.9,.12,.65),dark);rack.position.set(0,1.7,-.25);root.add(rack);for(let i=0;i<4;i++){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshBasicMaterial({color:0xffe8a4}));lamp.position.set(-.42+i*.28,1.83,-.2);root.add(lamp);}}
- root.userData.wheels=wheels;root.userData.carKey=carKey;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return root;
+ // Four detailed wheels with tire blocks, alloy hubs, spokes and brake discs.
+ const wheels=[],frontWheels=[];
+ for(const side of [-1,1])for(const z of [-length*.31,length*.31]){
+  const front=z>0,wheel=new THREE.Group();wheel.position.set(side*(width*.53),wheelRadius,z);root.add(wheel);
+  add(new THREE.CylinderGeometry(wheelRadius,wheelRadius,.38,24),rubber,0,0,0,0,0,Math.PI/2,wheel);
+  const rim=add(new THREE.CylinderGeometry(wheelRadius*.69,wheelRadius*.69,.405,24),chrome,0,0,0,0,0,Math.PI/2,wheel);
+  add(new THREE.CylinderGeometry(wheelRadius*.42,wheelRadius*.42,.43,20),dark,0,0,0,0,0,Math.PI/2,wheel);
+  add(new THREE.CylinderGeometry(wheelRadius*.2,wheelRadius*.2,.45,16),glow,0,0,0,0,0,Math.PI/2,wheel);
+  for(let spoke=0;spoke<8;spoke++){const a=spoke*Math.PI/4;add(new THREE.BoxGeometry(.07,wheelRadius*.9,.12),chrome,0,Math.cos(a)*wheelRadius*.34,Math.sin(a)*wheelRadius*.34,0,0,0,wheel);}
+  for(let tread=0;tread<14;tread++){const a=tread/14*Math.PI*2;add(new THREE.BoxGeometry(.15,.075,.12),dark,side*.0,Math.cos(a)*wheelRadius*.96,Math.sin(a)*wheelRadius*.96,0,a,0,wheel);}
+  wheels.push(wheel);if(front)frontWheels.push(wheel);
+  // Fender lips follow the top half of each tyre.
+  const arch=add(new THREE.TorusGeometry(wheelRadius+.11,.075,8,24,Math.PI),paint,side*(width*.53),wheelRadius,z,0,Math.PI/2,Math.PI,wheel);
+  arch.position.y=0;
+ }
+ // Curved cockpit canopy, metallic window trim and seat.
+ const cabin=add(new THREE.SphereGeometry(1,28,18),glass,0,1.22,-.13);
+ cabin.scale.set(speed?.48:.53,rally?.43:.47,speed?.72:.69);
+ const canopyTrim=add(new THREE.SphereGeometry(1,24,14),chrome,0,1.2,-.13);canopyTrim.scale.set(.55,.48,.72);canopyTrim.material=dark;canopyTrim.scale.multiplyScalar(1.035);
+ add(new THREE.BoxGeometry(.65,.12,.75),dark,0,.97,-.12);
+ // Driver torso, arms, gloves and helmet with a reflective visor.
+ const driver=new THREE.Group();root.add(driver);
+ add(new THREE.SphereGeometry(.34,18,14),mat(0x253d58,.7),0,1.23,-.05,0,0,0,driver).scale.set(.82,1.12,.8);
+ const armMat=mat(0x293f5d,.65);
+ for(const side of [-1,1]){
+  const arm=add(new THREE.CapsuleGeometry(.105,.38,5,8),armMat,side*.3,1.18,.24,side*.65,0,side*.32,driver);
+  add(new THREE.SphereGeometry(.12,12,10),mat(0x141d2a),side*.37,1.04,.42,0,0,0,driver);
+ }
+ const helmet=add(new THREE.SphereGeometry(.39,24,18),paint,0,1.64,.04,0,0,0,driver);helmet.scale.set(1,1.05,.98);
+ add(new THREE.SphereGeometry(.22,20,12),glass,0,1.66,.35,0,0,0,driver).scale.set(1,.48,.28);
+ add(new THREE.TorusGeometry(.38,.035,8,24),chrome,0,1.65,.03,Math.PI/2,0,0,driver);
+ // Nose grille, headlights, brake lights, mirrors and twin exhausts.
+ add(new THREE.BoxGeometry(width*.43,.16,.075),dark,0,.76,length*.49);
+ for(const side of [-1,1]){
+  add(new THREE.BoxGeometry(.38,.17,.08),new THREE.MeshStandardMaterial({color:0xe9fbff,emissive:0xa8efff,emissiveIntensity:2.3}),side*width*.29,.88,length*.49);
+  add(new THREE.BoxGeometry(.23,.12,.08),new THREE.MeshStandardMaterial({color:0xff526c,emissive:0xb51b39,emissiveIntensity:1.8}),side*width*.3,.8,-length*.49);
+  add(new THREE.SphereGeometry(.12,12,10),chrome,side*(width*.55),1.0,.38);
+  add(new THREE.BoxGeometry(.11,.12,.33),dark,side*(width*.55),.91,.37,0,0,side*.14);
+  add(new THREE.CylinderGeometry(.09,.13,.48,12),chrome,side*.34,.68,-length*.48,Math.PI/2,0,0);
+  add(new THREE.CylinderGeometry(.065,.08,.51,12),dark,side*.34,.68,-length*.48,Math.PI/2,0,0);
+ }
+ // Number plates and side decals make each kart readable at a glance.
+ const numberCanvas=document.createElement("canvas");numberCanvas.width=128;numberCanvas.height=128;
+ const nctx=numberCanvas.getContext("2d");nctx.fillStyle="#101b2c";nctx.beginPath();nctx.arc(64,64,57,0,Math.PI*2);nctx.fill();nctx.strokeStyle="#ffffff";nctx.lineWidth=7;nctx.stroke();nctx.fillStyle="#ffffff";nctx.font="1000 68px system-ui";nctx.textAlign="center";nctx.textBaseline="middle";nctx.fillText(({comet:"07",speedster:"01",rally:"24",monster:"99"})[carKey]||"07",64,66);
+ const numberTex=new THREE.CanvasTexture(numberCanvas);numberTex.colorSpace=THREE.SRGBColorSpace;
+ for(const side of [-1,1]){const plate=add(new THREE.PlaneGeometry(.48,.48),new THREE.MeshBasicMaterial({map:numberTex,transparent:true,side:THREE.DoubleSide}),side*(width*.52),.95,-.22,0,side*Math.PI/2,0);plate.material.toneMapped=false;}
+ // Each model gets its own body language and signature hardware.
+ if(speed){
+  add(new THREE.BoxGeometry(width*.94,.13,.24),dark,0,1.15,-length*.47);
+  for(const side of [-1,1])add(new THREE.BoxGeometry(.11,.55,.13),dark,side*.54,1.02,-length*.45);
+  add(new THREE.SphereGeometry(.28,18,12),glow,0,.8,-length*.18).scale.set(.72,.52,1.5);
+ }else if(rally){
+  // Raised rally suspension, mud guards, roof lamps and a roll cage.
+  for(const side of [-1,1]){
+   const bar=add(new THREE.CylinderGeometry(.045,.045,1.1,8),chrome,side*.53,1.6,-.18,0,0,side*.18);
+   add(new THREE.BoxGeometry(.12,.42,.15),dark,side*.58,.55,-length*.32);
+  }
+  add(new THREE.BoxGeometry(width*.86,.15,.25),dark,0,1.75,-.18);
+  for(let i=0;i<5;i++)add(new THREE.SphereGeometry(.12,12,10),new THREE.MeshStandardMaterial({color:0xffe6a3,emissive:0xffb84a,emissiveIntensity:1.5}),-.48+i*.24,1.82,.38);
+ }else if(monster){
+  // Monster-truck proportions: oversized wheels, high ride height and reinforced bumpers.
+  for(const side of [-1,1]){
+   add(new THREE.BoxGeometry(.26,.48,.42),dark,side*(width*.57),.88,length*.44);
+   add(new THREE.BoxGeometry(.2,.42,.42),dark,side*(width*.57),.88,-length*.43);
+  }
+  add(new THREE.BoxGeometry(width*1.18,.32,.42),chrome,0,.65,length*.51);
+  add(new THREE.BoxGeometry(width*1.12,.26,.36),chrome,0,.62,-length*.51);
+  add(new THREE.SphereGeometry(.21,12,10),glow,0,1.65,-.18).scale.set(1.4,.65,1.5);
+ }else{
+  // Comet's signature electric power spine and cyan underglow.
+  add(new THREE.BoxGeometry(.14,.11,length*.72),glow,0,1.2,-.02);
+  add(new THREE.TorusGeometry(.46,.045,8,24),glow,0,1.16,.47,Math.PI/2,0,0);
+  const underglow=add(new THREE.BoxGeometry(width*.7,.035,length*.65),new THREE.MeshBasicMaterial({color:cfg.color,transparent:true,opacity:.58}),0,.28,0);
+  underglow.material.toneMapped=false;
+ }
+ // Rear diffuser fins, exhaust tips and a small aerial.
+ for(let i=-1;i<=1;i++){add(new THREE.BoxGeometry(.12,.19,.35),chrome,i*.38,.48,-length*.49);}
+ add(new THREE.CylinderGeometry(.025,.035,.42,8),dark,.56,1.52,-.65,.16);
+ root.userData.wheels=wheels;root.userData.frontWheels=frontWheels;root.userData.driver=driver;root.userData.carKey=carKey;root.userData.dimensions={width,length};
+ root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return root;
 }
+
 function makeHealthSprite(){
  const c=document.createElement("canvas");c.width=256;c.height=46;const ctx=c.getContext("2d");
  ctx.fillStyle="rgba(5,14,28,.8)";ctx.beginPath();ctx.roundRect(2,2,252,42,12);ctx.fill();
@@ -254,11 +440,27 @@ function removePlayer(id){
  players.delete(id);
 }
 function randomSpawn(p){
- let x=0,z=0;
- for(let i=0;i<30;i++){const a=Math.random()*Math.PI*2,r=10+Math.random()*12,x1=Math.cos(a)*r,z1=Math.sin(a)*r;if(!colliders.some(c=>c.shape==="box"?(Math.abs(x1-c.x)<c.halfX+2&&Math.abs(z1-c.z)<c.halfZ+2):Math.hypot(x1-c.x,z1-c.z)<(c.r||3)+2)){x=x1;z=z1;break;}}
- p.x=x;p.z=z;p.yaw=Math.random()*Math.PI*2;p.speed=0;p.vy=0;p.hp=p.maxHp;p.alive=true;p.ability=null;p.abilityCharges=0;p.shieldUntil=0;p.magnetUntil=0;p.boostUntil=performance.now()+800;p.respawnAt=0;
- const mesh=meshes.get(p.id);if(mesh){mesh.visible=true;mesh.position.set(x,0,z);}
+ let best=null,bestScore=-Infinity;
+ for(let i=0;i<90;i++){
+  const a=Math.random()*Math.PI*2,r=12+Math.random()*24,x=Math.cos(a)*r,z=Math.sin(a)*r;
+  let score=0;
+  if(Math.abs(x)>HALF-5||Math.abs(z)>HALF-5)continue;
+  for(const c of colliders){
+   let d;
+   if(c.shape==="box")d=Math.hypot(Math.max(0,Math.abs(x-c.x)-c.halfX),Math.max(0,Math.abs(z-c.z)-c.halfZ));
+   else d=Math.hypot(x-c.x,z-c.z)-(c.r||3);
+   score=Math.min(score,d);
+  }
+  let near=false;
+  players.forEach(q=>{if(q.id!==p.id&&q.alive&&Math.hypot(x-q.x,z-q.z)<6)near=true;});
+  if(near||score<3.8)continue;
+  if(score>bestScore){bestScore=score;best={x,z,a};}
+ }
+ if(!best){const a=Math.random()*Math.PI*2;best={x:Math.cos(a)*28,z:Math.sin(a)*28,a};}
+ p.x=best.x;p.z=best.z;p.yaw=best.a+Math.PI;p.speed=0;p.vy=0;p.hp=p.maxHp;p.alive=true;p.ability=null;p.abilityCharges=0;p.shieldUntil=0;p.magnetUntil=0;p.boostUntil=performance.now()+800;p.respawnAt=0;p.aiStuck=0;p.aiLastX=p.x;p.aiLastZ=p.z;p.aiCheckAt=performance.now()+1000;p.aiRecoverUntil=0;
+ const mesh=meshes.get(p.id);if(mesh){mesh.visible=true;mesh.position.set(p.x,0,p.z);}
 }
+
 function spawnBurst(x,y,z,color=0xffb84b,count=20){
  for(let i=0;i<count;i++){const size=.12+Math.random()*.32;const m=new THREE.Mesh(new THREE.IcosahedronGeometry(size,0),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.3,roughness:.5}));m.position.set(x,y,z);world.add(m);particles.push({mesh:m,life:.5+Math.random()*.7,v:new THREE.Vector3((Math.random()-.5)*12,Math.random()*10,(Math.random()-.5)*12)});}
  cameraShake=Math.max(cameraShake,.5);
@@ -288,10 +490,11 @@ function giveAbility(p){
 function updateAbilityHud(){
  const p=players.get(localId),key=p&&p.ability,a=key?ABILITIES[key]:null;
  $("weaponIcon").textContent=a?a.icon:"🎁";
- $("weaponName").textContent=a?a.name:"Mystery Box";
- $("weaponHint").textContent=a?a.hint:"Zoek een zwevende ?-box";
- $("weaponAmmo").textContent=a?String(p.abilityCharges):"—";
+ $("weaponName").textContent=a?a.name:"Geen power-up";
+ $("weaponHint").textContent=a?a.hint+" · SPACE / POWER om te gebruiken":"Pak een zwevende crate om een power-up te krijgen";
+ $("weaponAmmo").textContent=a?String(p.abilityCharges)+"×":"—";
 }
+
 function collectBoxes(p,now){
  itemBoxes.forEach((box,index)=>{
   if(!box.active&&now>=box.respawn){box.active=true;box.mesh.visible=true;}
@@ -386,27 +589,86 @@ function kartCollisions(p,now){
   if(impact>12){cameraShake=Math.max(cameraShake,.12);}
  });
 }
-function aiUpdate(p,dt,now){
- if(!p.alive||now<p.stunUntil)return;
- let target=nearestEnemy(p,70);
- let box=null,boxDist=Infinity;
- if(!p.ability||p.abilityCharges<1){itemBoxes.forEach(b=>{if(b.active){const d=Math.hypot(p.x-b.x,p.z-b.z);if(d<boxDist){boxDist=d;box=b;}}});}
- let aimTarget=target;
- let dest=box&&boxDist>7?new THREE.Vector3(box.x,0,box.z):target?new THREE.Vector3(target.x,0,target.z):new THREE.Vector3(Math.sin(now*.0003+p.x)*18,0,Math.cos(now*.0004+p.z)*18);
- const desired=Math.atan2(dest.x-p.x,dest.z-p.z);
- let diff=desired-p.yaw;while(diff>Math.PI)diff-=Math.PI*2;while(diff< -Math.PI)diff+=Math.PI*2;
- p.yaw+=THREE.MathUtils.clamp(diff,-2.6*dt,2.6*dt);
- const dist=target?Math.hypot(target.x-p.x,target.z-p.z):99;
- const strafing=Math.sin(now*.001+p.x)*.22;
- p.speed=Math.min(CARS[p.car].max*.78,p.speed+CARS[p.car].accel*.32*dt);
- if(target&&dist<13)p.yaw+=strafing*dt*2.6;
- const dir=new THREE.Vector3(Math.sin(p.yaw),0,Math.cos(p.yaw));
- p.x+=dir.x*p.speed*dt;p.z+=dir.z*p.speed*dt;
- if(box&&boxDist<2.1)collectBoxes(p,now);
- if(target&&dist<16&&p.ability&&now>p.abilityAt&&Math.random()<dt*.8)useAbility(p);
- if(Math.random()<dt*.0012&&p.ability&&target)useAbility(p);
- collide(p,dt);kartCollisions(p,performance.now());
+function angleDelta(from,to){
+ let d=(to-from)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d< -Math.PI)d+=Math.PI*2;return d;
 }
+function botPathScore(p,heading){
+ let score=0;const look=Math.max(5,Math.abs(p.speed)*.52+4);
+ for(const step of [3,6,look]){
+  const x=p.x+Math.sin(heading)*step,z=p.z+Math.cos(heading)*step;
+  const edge=HALF-3;
+  if(Math.abs(x)>edge)score+=(Math.abs(x)-edge+2)*7;
+  if(Math.abs(z)>edge)score+=(Math.abs(z)-edge+2)*7;
+  for(const c of colliders){
+   let d;
+   if(c.shape==="box")d=Math.hypot(Math.max(0,Math.abs(x-c.x)-c.halfX),Math.max(0,Math.abs(z-c.z)-c.halfZ));
+   else d=Math.hypot(x-c.x,z-c.z)-(c.r||3);
+   if(d<2.3)score+=(2.3-d)*5;
+  }
+ }
+ return score;
+}
+function aiUpdate(p,dt,now){
+ if(!p.alive)return;
+ if(now<p.stunUntil){p.speed*=Math.pow(.08,dt);return;}
+ const car=CARS[p.car]||CARS.comet;
+ let target=nearestEnemy(p,85),box=null,boxDist=Infinity;
+ if(!p.ability||p.abilityCharges<1){
+  itemBoxes.forEach(b=>{if(!b.active)return;const d=Math.hypot(p.x-b.x,p.z-b.z);if(d<boxDist){boxDist=d;box=b;}});
+ }
+ let dest;
+ if(box&&boxDist>3.1)dest=new THREE.Vector3(box.x,0,box.z);
+ else if(target)dest=new THREE.Vector3(target.x,0,target.z);
+ else {
+  const phase=(now*.00018+(Number(String(p.id).replace(/D/g,""))||1)*1.7);
+  dest=new THREE.Vector3(Math.sin(phase)*31,0,Math.cos(phase)*31);
+ }
+ const desired=Math.atan2(dest.x-p.x,dest.z-p.z);
+ let bestHeading=p.yaw,bestScore=Infinity;
+ for(const offset of [0,.28,-.28,.58,-.58,.95,-.95,1.35,-1.35,Math.PI]){
+  const candidate=p.yaw+angleDelta(p.yaw,desired)+offset;
+  const score=Math.abs(angleDelta(candidate,desired))*2.2+botPathScore(p,candidate);
+  if(score<bestScore){bestScore=score;bestHeading=candidate;}
+ }
+ const diff=angleDelta(p.yaw,bestHeading);
+ p.yaw+=THREE.MathUtils.clamp(diff,-car.steer*dt,car.steer*dt);
+ const dist=target?Math.hypot(target.x-p.x,target.z-p.z):999;
+ const boxNear=box&&boxDist<5.4;
+ const wantsAttack=!!target&&dist<19;
+ if(p.ability&&p.abilityCharges>0&&now>p.abilityAt){
+  const key=p.ability;
+  if(key==="dash"&&(dist>15||boxNear||p.hp<40))useAbility(p);
+  else if(key==="bubble"&&(p.hp<88||dist<8))useAbility(p);
+  else if(key==="pulse"&&dist<10)useAbility(p);
+  else if(key==="slick"&&dist<13)useAbility(p);
+  else if(key==="magnet"&&box&&boxDist>5)useAbility(p);
+ }
+ // Detect a bot that has spent a second barely moving; reverse and steer clear.
+ if(!p.aiCheckAt||now>=p.aiCheckAt){
+  const travelled=Math.hypot(p.x-(p.aiLastX??p.x),p.z-(p.aiLastZ??p.z));
+  if(travelled<1.15&&Math.abs(p.speed)>2&&Math.hypot(dest.x-p.x,dest.z-p.z)>7){
+   p.aiStuck=(p.aiStuck||0)+1;p.aiRecoverUntil=now+650;p.aiEscapeSide=(p.aiEscapeSide||1)*-1;
+  }else p.aiStuck=Math.max(0,(p.aiStuck||0)-1);
+  p.aiLastX=p.x;p.aiLastZ=p.z;p.aiCheckAt=now+900;
+ }
+ const recovering=now<(p.aiRecoverUntil||0);
+ if(recovering){
+  p.speed=THREE.MathUtils.clamp(p.speed-car.accel*1.4*dt,-car.max*.34,car.max);
+  p.yaw+=p.aiEscapeSide*car.steer*dt*1.5;
+ }else{
+  const desiredSpeed=boxNear?car.max*.48:wantsAttack?car.max*.82:car.max*.9;
+  const headingError=Math.abs(diff);
+  const cornerFactor=THREE.MathUtils.clamp(1-headingError/1.7,.3,1);
+  const targetSpeed=desiredSpeed*cornerFactor;
+  p.speed=THREE.MathUtils.clamp(p.speed+(targetSpeed-p.speed)*Math.min(1,dt*2.7),0,car.max);
+ }
+ p.x+=Math.sin(p.yaw)*p.speed*dt;p.z+=Math.cos(p.yaw)*p.speed*dt;
+ p.vy-=24*dt;p.y=Math.max(0,(p.y||0)+p.vy*dt);if(p.y===0)p.vy=0;
+ if(boxNear)collectBoxes(p,now);
+ // Slightly less aggressive contact steering prevents bots clumping into one pile.
+ collide(p,dt);kartCollisions(p,now);
+}
+
 function updateMovement(p,dt,now){
  if(!p.alive)return;
  const car=CARS[p.car]||CARS.comet;
@@ -415,11 +677,11 @@ function updateMovement(p,dt,now){
  const reverse=keys.has("KeyS")||keys.has("ArrowDown");
  const left=keys.has("KeyA")||keys.has("ArrowLeft")||touch.left;
  const right=keys.has("KeyD")||keys.has("ArrowRight")||touch.right;
- const boosting=keys.has("ShiftLeft")||keys.has("ShiftRight")||touch.boost||p.boostUntil>now||p.shieldUntil>now;
+ const boosting=keys.has("ShiftLeft")||keys.has("ShiftRight")||touch.boost||p.boostUntil>now;
  if(forward)p.speed+=car.accel*dt;else p.speed-=7*dt;
  if(reverse)p.speed-=car.accel*1.25*dt;
  p.speed=THREE.MathUtils.clamp(p.speed,-8,boosting?car.max+8:car.max);
- const steer=(left?1:0)-(right?1:0);const grip=Math.min(1,Math.abs(p.speed)/6);
+ const steer=(left?1:0)-(right?1:0);const grip=Math.min(1,Math.abs(p.speed)/6);p.steer=steer;
  p.yaw+=steer*car.steer*grip*dt*(p.speed<0?-1:1);
  p.x+=Math.sin(p.yaw)*p.speed*dt;p.z+=Math.cos(p.yaw)*p.speed*dt;
  if(boosting)p.speed=Math.min(car.max+8,p.speed+8*dt);
@@ -433,7 +695,8 @@ function updateMovement(p,dt,now){
 function syncPlayer(p){
  const mesh=meshes.get(p.id);if(!mesh)return;
  mesh.visible=p.alive;mesh.position.set(p.x,p.y||0,p.z);mesh.rotation.y=p.yaw;
- const wheels=mesh.userData.wheels||[];wheels.forEach((w,i)=>{w.rotation.x+=p.speed*.045;w.rotation.y=(i===0||i===2?-.12:.12);});
+ const wheels=mesh.userData.wheels||[];wheels.forEach((w,i)=>{w.rotation.x+=p.speed*.045;if(mesh.userData.frontWheels&&mesh.userData.frontWheels.includes(w))w.rotation.y=p.steer? -p.steer*.24:0;});
+ const driver=mesh.userData.driver;if(driver){driver.rotation.z=Math.sin(performance.now()*.006+p.x)*.012;driver.rotation.x=Math.min(.09,Math.max(-.09,-p.speed*.002));}
  const hp=healthSprites.get(p.id);if(hp){hp.position.y=3.35+(p.y||0);drawHealth(hp,p.hp,p.name);}
  let bubble=mesh.getObjectByName("shieldBubble");
  if(p.shieldUntil>performance.now()){if(!bubble){bubble=new THREE.Mesh(new THREE.SphereGeometry(1.85,18,14),new THREE.MeshBasicMaterial({color:0x71eaff,transparent:true,opacity:.18,wireframe:true}));bubble.name="shieldBubble";mesh.add(bubble);}bubble.visible=true;bubble.rotation.y+=.035;}
@@ -462,10 +725,10 @@ function endMatch(){
 function respawnPlayers(now){players.forEach(p=>{if(!p.alive&&p.respawnAt&&now>=p.respawnAt){randomSpawn(p);if(p.id===localId)updateAbilityHud();if(role==="host")sendAll({type:"respawn",id:p.id,x:p.x,z:p.z,yaw:p.yaw});}});}
 function followCamera(dt,now){
  const p=players.get(localId);if(!p)return;
- const back=10.5,side=2.3;
- const desired=new THREE.Vector3(p.x-Math.sin(p.yaw)*back+Math.cos(p.yaw)*side,7.3+(p.y||0),p.z-Math.cos(p.yaw)*back-Math.sin(p.yaw)*side);
+ const back=13.2,side=2.7;
+ const desired=new THREE.Vector3(p.x-Math.sin(p.yaw)*back+Math.cos(p.yaw)*side,8.5+(p.y||0),p.z-Math.cos(p.yaw)*back-Math.sin(p.yaw)*side);
  camera.position.lerp(desired,Math.min(1,dt*5.2));
- const target=new THREE.Vector3(p.x+Math.sin(p.yaw)*4,1.25+(p.y||0),p.z+Math.cos(p.yaw)*4);
+ const target=new THREE.Vector3(p.x+Math.sin(p.yaw)*5.1,1.35+(p.y||0),p.z+Math.cos(p.yaw)*5.1);
  if(cameraShake>.01){camera.position.x+=(Math.random()-.5)*cameraShake;camera.position.y+=(Math.random()-.5)*cameraShake;cameraShake*=Math.pow(.02,dt);}
  camera.lookAt(target);
 }
@@ -560,10 +823,17 @@ function guestMessage(data){
  else if(data.type==="full")$("status").textContent="Deze arena is vol.";
 }
 function setNetwork(text,good){$("networkPill").textContent=(good?"● ":"○ ")+text;$("networkPill").style.color=good?"#8ef7d7":"#ffcf7c";}
+function updateCarDetails(){
+ const c=CARS[carId]||CARS.comet;
+ const speed=Math.round(c.max/28*100),handling=c.handling,grip=c.grip,armor=Math.round(c.hp/135*100);
+ $("carDetail").innerHTML='<div><div class="carDetailName">'+c.name+' · '+c.style+'</div><div class="carDetailText">'+c.description+'</div></div><div class="statGrid"><div class="statLine">TOPSNELHEID<div class="statTrack"><div class="statFill" style="width:'+speed+'%"></div></div></div><div class="statLine">BOCHTEN<div class="statTrack"><div class="statFill" style="width:'+handling+'%"></div></div></div><div class="statLine">ARMOR<div class="statTrack"><div class="statFill" style="width:'+armor+'%"></div></div></div></div>';
+}
 function selectCards(){
  document.querySelectorAll(".mapCard").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".mapCard").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");arenaId=b.dataset.map;}));
- document.querySelectorAll(".carCard").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".carCard").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");carId=b.dataset.car;}));
+ document.querySelectorAll(".carCard").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".carCard").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");carId=b.dataset.car;updateCarDetails();}));
+ updateCarDetails();
 }
+
 selectCards();buildArena(arenaId);
 $("soloButton").addEventListener("click",beginSolo);
 $("createRoomButton").addEventListener("click",createRoom);
