@@ -88,7 +88,9 @@ GitHub Pages source must be set to **Settings → Pages → Build and deployment
 ## Technology
 
 - Static `index.html`; no build step or backend required.
-- Three.js via jsDelivr.
+- Three.js via jsDelivr, with a separate rendering module in `src/rendering.js`.
+- PBR-style arena micro-normal and roughness maps, image-based environment lighting, ACES tone mapping, restrained bloom and custom metallic-flake automotive paint.
+- Separate visual UI stylesheet in `src/visual.css`.
 - PeerJS via unpkg for online rooms.
 - Procedural 3D geometry, materials and textures for karts, arenas, collectibles and effects.
 
