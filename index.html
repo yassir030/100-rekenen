@@ -340,8 +340,8 @@ function createKart(carKey,colorOverride){
   const rim=add(new THREE.CylinderGeometry(wheelRadius*.69,wheelRadius*.69,.405,24),chrome,0,0,0,0,0,Math.PI/2,wheel);
   add(new THREE.CylinderGeometry(wheelRadius*.42,wheelRadius*.42,.43,20),dark,0,0,0,0,0,Math.PI/2,wheel);
   add(new THREE.CylinderGeometry(wheelRadius*.2,wheelRadius*.2,.45,16),glow,0,0,0,0,0,Math.PI/2,wheel);
-  for(let spoke=0;spoke<8;spoke++){const a=spoke*Math.PI/4;add(new THREE.BoxGeometry(.07,wheelRadius*.9,.12),chrome,0,Math.cos(a)*wheelRadius*.34,Math.sin(a)*wheelRadius*.34,0,0,0,wheel);}
-  for(let tread=0;tread<14;tread++){const a=tread/14*Math.PI*2;add(new THREE.BoxGeometry(.15,.075,.12),dark,side*.0,Math.cos(a)*wheelRadius*.96,Math.sin(a)*wheelRadius*.96,0,a,0,wheel);}
+  for(let spoke=0;spoke<5;spoke++){const a=spoke*Math.PI/4;add(new THREE.BoxGeometry(.07,wheelRadius*.9,.12),chrome,0,Math.cos(a)*wheelRadius*.34,Math.sin(a)*wheelRadius*.34,0,0,0,wheel);}
+  for(let tread=0;tread<8;tread++){const a=tread/14*Math.PI*2;add(new THREE.BoxGeometry(.15,.075,.12),dark,side*.0,Math.cos(a)*wheelRadius*.96,Math.sin(a)*wheelRadius*.96,0,a,0,wheel);}
   wheels.push(wheel);if(front)frontWheels.push(wheel);
   // Fender lips follow the top half of each tyre.
   const arch=add(new THREE.TorusGeometry(wheelRadius+.11,.075,8,24,Math.PI),paint,side*(width*.53),wheelRadius,z,0,Math.PI/2,Math.PI,root);
@@ -422,6 +422,8 @@ function makeHealthSprite(){
  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sprite.scale.set(3.2,.58,1);sprite.position.y=3.45;sprite.userData.ctx=ctx;sprite.userData.canvas=c;sprite.userData.texture=tex;return sprite;
 }
 function drawHealth(sprite,hp,name){
+ if(sprite.userData.lastHp===hp&&sprite.userData.lastName===name)return;
+ sprite.userData.lastHp=hp;sprite.userData.lastName=name;
  const c=sprite.userData.canvas,ctx=sprite.userData.ctx;ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="rgba(4,12,24,.76)";ctx.beginPath();ctx.roundRect(2,2,252,42,12);ctx.fill();ctx.fillStyle="#25364a";ctx.fillRect(12,14,232,17);
  const color=hp>55?"#49e3b2":hp>25?"#ffd35e":"#ff647c";ctx.fillStyle=color;ctx.fillRect(12,14,232*THREE.MathUtils.clamp(hp/(sprite.userData.maxHp||100),0,1),17);ctx.fillStyle="#fff";ctx.font="bold 11px system-ui";ctx.fillText(name.slice(0,16),13,10);sprite.userData.texture.needsUpdate=true;
 }
