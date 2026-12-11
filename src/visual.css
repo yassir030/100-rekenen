@@ -1,0 +1,9 @@
+/* Neon Kart Arena — visual system */
+:root{--glass:rgba(7,17,31,.76);--glass-line:rgba(191,224,255,.18);--accent:#65f4e3}
+body{background:radial-gradient(ellipse at 50% 120%,#163b54 0%,#071326 58%,#030812 100%)}
+.brand,.pill,.hudcard,.leaderboard,.weaponBox,.hpPanel{backdrop-filter:blur(20px) saturate(145%);border-color:var(--glass-line);box-shadow:0 16px 42px #0005,inset 0 1px #ffffff12}
+.menu{background:linear-gradient(145deg,rgba(17,43,69,.96),rgba(4,14,28,.97));border-color:#b9e8ff40;box-shadow:0 35px 120px #000b,inset 0 1px #ffffff12}
+.btn{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.13);box-shadow:0 12px 30px #35d9cb30}
+.mapCard,.carCard{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.mapCard:hover,.carCard:hover{transform:translateY(-3px);border-color:#b6edff70}
