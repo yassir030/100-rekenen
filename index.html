@@ -330,7 +330,7 @@ function createKart(carKey,colorOverride){
  add(new THREE.BoxGeometry(width*.88,.18,.38),dark,0,.43,-length*.48);
  for(const side of [-1,1]){
   add(new THREE.BoxGeometry(.16,.24,length*.65),dark,side*(width*.47),.55,0,0,0,side*.08);
-  add(new THREE.Mesh(new THREE.BoxGeometry(.075,.12,length*.55),glow),glow,side*(width*.54),.72,0);
+  add(new THREE.BoxGeometry(.075,.12,length*.55),glow,side*(width*.54),.72,0);
  }
  // Four detailed wheels with tire blocks, alloy hubs, spokes and brake discs.
  const wheels=[],frontWheels=[];
@@ -344,8 +344,8 @@ function createKart(carKey,colorOverride){
   for(let tread=0;tread<14;tread++){const a=tread/14*Math.PI*2;add(new THREE.BoxGeometry(.15,.075,.12),dark,side*.0,Math.cos(a)*wheelRadius*.96,Math.sin(a)*wheelRadius*.96,0,a,0,wheel);}
   wheels.push(wheel);if(front)frontWheels.push(wheel);
   // Fender lips follow the top half of each tyre.
-  const arch=add(new THREE.TorusGeometry(wheelRadius+.11,.075,8,24,Math.PI),paint,side*(width*.53),wheelRadius,z,0,Math.PI/2,Math.PI,wheel);
-  arch.position.y=0;
+  const arch=add(new THREE.TorusGeometry(wheelRadius+.11,.075,8,24,Math.PI),paint,side*(width*.53),wheelRadius,z,0,Math.PI/2,Math.PI,root);
+  arch.position.y=wheelRadius;
  }
  // Curved cockpit canopy, metallic window trim and seat.
  const cabin=add(new THREE.SphereGeometry(1,28,18),glass,0,1.22,-.13);
@@ -423,15 +423,15 @@ function makeHealthSprite(){
 }
 function drawHealth(sprite,hp,name){
  const c=sprite.userData.canvas,ctx=sprite.userData.ctx;ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="rgba(4,12,24,.76)";ctx.beginPath();ctx.roundRect(2,2,252,42,12);ctx.fill();ctx.fillStyle="#25364a";ctx.fillRect(12,14,232,17);
- const color=hp>55?"#49e3b2":hp>25?"#ffd35e":"#ff647c";ctx.fillStyle=color;ctx.fillRect(12,14,232*THREE.MathUtils.clamp(hp/100,0,1),17);ctx.fillStyle="#fff";ctx.font="bold 11px system-ui";ctx.fillText(name.slice(0,16),13,10);sprite.userData.texture.needsUpdate=true;
+ const color=hp>55?"#49e3b2":hp>25?"#ffd35e":"#ff647c";ctx.fillStyle=color;ctx.fillRect(12,14,232*THREE.MathUtils.clamp(hp/(sprite.userData.maxHp||100),0,1),17);ctx.fillStyle="#fff";ctx.font="bold 11px system-ui";ctx.fillText(name.slice(0,16),13,10);sprite.userData.texture.needsUpdate=true;
 }
 function addPlayer(id,name,carKey,bot=false){
  if(players.has(id))return players.get(id);
  const angle=Math.random()*Math.PI*2,r=10+Math.random()*12;
  const p={id,name:name||"Racer",car:carKey||"comet",bot:!!bot,x:Math.cos(angle)*r,z:Math.sin(angle)*r,y:0,yaw:Math.atan2(-Math.cos(angle),Math.sin(angle)),speed:0,vy:0,hp:100,maxHp:100,kills:0,deaths:0,ability:null,abilityCharges:0,abilityAt:0,shieldUntil:0,boostUntil:0,magnetUntil:0,respawnAt:0,alive:true,aiTarget:null,stunUntil:0,score:0,netAt:0};
- p.maxHp=100;p.hp=100;
+ p.maxHp=(CARS[p.car]||CARS.comet).hp;p.hp=p.maxHp;
  players.set(id,p);const mesh=createKart(p.car);mesh.position.set(p.x,0,p.z);scene.add(mesh);meshes.set(id,mesh);
- const hp=makeHealthSprite();mesh.add(hp);healthSprites.set(id,hp);drawHealth(hp,p.hp,p.name);
+ const hp=makeHealthSprite();hp.userData.maxHp=p.maxHp;mesh.add(hp);healthSprites.set(id,hp);drawHealth(hp,p.hp,p.name);
  return p;
 }
 function removePlayer(id){
@@ -630,7 +630,7 @@ function aiUpdate(p,dt,now){
   const score=Math.abs(angleDelta(candidate,desired))*2.2+botPathScore(p,candidate);
   if(score<bestScore){bestScore=score;bestHeading=candidate;}
  }
- const diff=angleDelta(p.yaw,bestHeading);
+ const diff=angleDelta(p.yaw,bestHeading);p.steer=THREE.MathUtils.clamp(diff*1.5,-1,1);
  p.yaw+=THREE.MathUtils.clamp(diff,-car.steer*dt,car.steer*dt);
  const dist=target?Math.hypot(target.x-p.x,target.z-p.z):999;
  const boxNear=box&&boxDist<5.4;
