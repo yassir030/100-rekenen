@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#071326">
 <title>Neon Kart Arena — Battle Mode</title>
+<link rel="stylesheet" href="./src/visual.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
@@ -86,6 +87,7 @@
 </div>
 <script type="module">
 import * as THREE from "three";
+import { createVisualPipeline, createGroundSurface, applyAutomotiveFinish } from "./src/rendering.js";
 const $=id=>document.getElementById(id);
 const canvas=$("game");
 const scene=new THREE.Scene();
@@ -100,11 +102,14 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.1;
+renderer.toneMappingExposure=1.12;
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+const visualPipeline=createVisualPipeline(renderer,scene,camera);
 const hemi=new THREE.HemisphereLight(0xe4f6ff,0x596477,2.1);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff5dc,2.3);sun.position.set(-32,50,24);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-60;sun.shadow.camera.right=60;sun.shadow.camera.top=60;sun.shadow.camera.bottom=-60;scene.add(sun);
 const fill=new THREE.DirectionalLight(0x56baff,.7);fill.position.set(30,18,-30);scene.add(fill);
 const mat=(color,roughness=.72,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+let activeGroundMaps=null;
 const ARENAS={
  ruins:{name:"Ruined Citadel",sky:0x9bc8de,fog:0x93b6c8,ground:0x718a68,wall:0x85745e,road:0x9c8b72,accent:0xe5bd78,theme:"ruins"},
  island:{name:"Palm Brawl Bay",sky:0x6bd6ef,fog:0x63c7df,ground:0xd9c38b,wall:0x9a8057,road:0xe2cc9c,accent:0x37b8c5,theme:"island"},
@@ -221,7 +226,9 @@ function buildArena(id){
  arenaId=ARENAS[id]?id:"ruins";arenaData=ARENAS[arenaId];
  clearGroup(world);colliders.length=0;ramps.length=0;itemBoxes.forEach(b=>world.remove(b.mesh));itemBoxes.length=0;
  scene.background.setHex(arenaData.sky);scene.fog.color.setHex(arenaData.fog);hemi.groundColor.setHex(arenaData.ground);
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(118,118),new THREE.MeshStandardMaterial({map:makeArenaFloorTexture(),color:0xffffff,roughness:.96}));
+ if(activeGroundMaps){activeGroundMaps.normalMap.dispose();activeGroundMaps.roughnessMap.dispose();}
+ activeGroundMaps=createGroundSurface(arenaId);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(118,118),new THREE.MeshStandardMaterial({map:makeArenaFloorTexture(),normalMap:activeGroundMaps.normalMap,normalScale:new THREE.Vector2(.42,.42),roughnessMap:activeGroundMaps.roughnessMap,color:0xffffff,roughness:.94,metalness:arenaId==="neon"?.12:0}));
  floor.rotation.x=-Math.PI/2;floor.position.y=-.14;floor.receiveShadow=true;world.add(floor);
  const wall=arenaData.wall,edge=HALF;
  // Continuous perimeter wall, dressed differently in every arena.
@@ -301,7 +308,7 @@ function makeItemBoxes(){
 }
 
 function createKart(carKey,colorOverride){
- const cfg=CARS[carKey]||CARS.comet,root=new THREE.Group(),paint=new THREE.MeshPhysicalMaterial({color:colorOverride||cfg.color,roughness:.28,metalness:.32,clearcoat:1,clearcoatRoughness:.18});
+ const cfg=CARS[carKey]||CARS.comet,root=new THREE.Group(),paint=applyAutomotiveFinish(new THREE.MeshPhysicalMaterial({color:colorOverride||cfg.color,roughness:.22,metalness:.72,clearcoat:1,clearcoatRoughness:.12}),colorOverride||cfg.color);
  const dark=mat(0x101a2a,.68,.18),rubber=mat(0x11151e,.95),chrome=mat(0x9ab4c5,.24,.82),glass=new THREE.MeshPhysicalMaterial({color:0x16415f,roughness:.12,metalness:.22,transparent:true,opacity:.9,clearcoat:1});
  const glow=new THREE.MeshStandardMaterial({color:cfg.color,emissive:cfg.color,emissiveIntensity:.72,roughness:.25,metalness:.3});
  const monster=carKey==="monster",rally=carKey==="rally",speed=carKey==="speedster";
@@ -873,10 +880,10 @@ function animate(now){
  }else{
   const t=now*.00012;camera.position.lerp(new THREE.Vector3(Math.cos(t)*58,38,Math.sin(t)*58),.009);camera.lookAt(0,0,0);updateWorld(dt,now);
  }
- renderer.render(scene,camera);
+ visualPipeline.render();
 }
 requestAnimationFrame(animate);
-window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));});
+window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();visualPipeline.resize(innerWidth,innerHeight,Math.min(devicePixelRatio||1,1.5));});
 setNetwork("SOLO READY",true);updateAbilityHud();
 </script>
 </body>
