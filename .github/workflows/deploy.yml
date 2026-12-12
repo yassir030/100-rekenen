@@ -42,6 +42,12 @@ jobs:
           node --check /tmp/neon-kart-arena.mjs
           cp src/rendering.js /tmp/neon-kart-rendering.mjs
           node --check /tmp/neon-kart-rendering.mjs
+          cp src/gta-three/body.js /tmp/neon-kart-gta-body.mjs
+          node --check /tmp/neon-kart-gta-body.mjs
+          cp src/gta-three/details.js /tmp/neon-kart-gta-details.mjs
+          node --check /tmp/neon-kart-gta-details.mjs
+          test -s src/gta-three/LICENSE
+          test -s src/gta-three/ORIGIN.md
           test -s src/visual.css
 
       - name: Configure GitHub Pages

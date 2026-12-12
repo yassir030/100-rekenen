@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="./src/visual.css">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#071326;--panel:rgba(7,18,35,.9);--line:rgba(173,220,255,.2);--text:#f4f9ff;--muted:#a6bdd1;--cyan:#37e0dc;--blue:#48aaff;--gold:#ffcf55;--pink:#ff63be;--red:#ff657a}
@@ -87,6 +87,7 @@
 </div>
 <script type="module">
 import * as THREE from "three";
+import { buildWheel as buildDetailedWheel } from "./src/gta-three/details.js";
 import { createVisualPipeline, createGroundSurface, applyAutomotiveFinish } from "./src/rendering.js";
 const $=id=>document.getElementById(id);
 const canvas=$("game");
@@ -339,16 +340,18 @@ function createKart(carKey,colorOverride){
   add(new THREE.BoxGeometry(.16,.24,length*.65),dark,side*(width*.47),.55,0,0,0,side*.08);
   add(new THREE.BoxGeometry(.075,.12,length*.55),glow,side*(width*.54),.72,0);
  }
- // Four detailed wheels with tire blocks, alloy hubs, spokes and brake discs.
+ // Detailed tyre and alloy wheel geometry reused from the GTA Times Square vehicle modules.
  const wheels=[],frontWheels=[];
+ const wheelSpec={wr:wheelRadius,tw:monster?.48:rally?.38:.34,rimK:monster?.68:.72,rim:"alloy",spokes:monster?10:rally?8:6};
+ const wheelParts=buildDetailedWheel(wheelSpec,2);
+ const tyreGeo=wheelParts.tyre.build(),rimGeo=wheelParts.rim.build();
+ const tyreMat=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.94,metalness:.02});
+ const rimMat=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.27,metalness:.84});
  for(const side of [-1,1])for(const z of [-length*.31,length*.31]){
   const front=z>0,wheel=new THREE.Group();wheel.position.set(side*(width*.53),wheelRadius,z);root.add(wheel);
-  add(new THREE.CylinderGeometry(wheelRadius,wheelRadius,.38,24),rubber,0,0,0,0,0,Math.PI/2,wheel);
-  const rim=add(new THREE.CylinderGeometry(wheelRadius*.69,wheelRadius*.69,.405,24),chrome,0,0,0,0,0,Math.PI/2,wheel);
-  add(new THREE.CylinderGeometry(wheelRadius*.42,wheelRadius*.42,.43,20),dark,0,0,0,0,0,Math.PI/2,wheel);
-  add(new THREE.CylinderGeometry(wheelRadius*.2,wheelRadius*.2,.45,16),glow,0,0,0,0,0,Math.PI/2,wheel);
-  for(let spoke=0;spoke<5;spoke++){const a=spoke*Math.PI/4;add(new THREE.BoxGeometry(.07,wheelRadius*.9,.12),chrome,0,Math.cos(a)*wheelRadius*.34,Math.sin(a)*wheelRadius*.34,0,0,0,wheel);}
-  for(let tread=0;tread<8;tread++){const a=tread/14*Math.PI*2;add(new THREE.BoxGeometry(.15,.075,.12),dark,side*.0,Math.cos(a)*wheelRadius*.96,Math.sin(a)*wheelRadius*.96,0,a,0,wheel);}
+  const tyreMesh=new THREE.Mesh(tyreGeo,tyreMat),rimMesh=new THREE.Mesh(rimGeo,rimMat);
+  tyreMesh.castShadow=tyreMesh.receiveShadow=true;rimMesh.castShadow=rimMesh.receiveShadow=true;
+  wheel.add(tyreMesh,rimMesh);
   wheels.push(wheel);if(front)frontWheels.push(wheel);
   // Fender lips follow the top half of each tyre.
   const arch=add(new THREE.TorusGeometry(wheelRadius+.11,.075,8,24,Math.PI),paint,side*(width*.53),wheelRadius,z,0,Math.PI/2,Math.PI,root);

@@ -8,6 +8,7 @@ An original browser-based 3D kart arena built with Three.js. Choose a vehicle, e
 
 - Four arenas with different obstacle layouts and visual environments.
 - Four unique kart builds with sculpted bodywork, cockpit, driver, tyres, rims, lights, decals, bumpers and model-specific parts.
+- Detailed source-derived tyre and alloy wheel geometry with shaped sidewalls, tread grooves, rim faces and spokes.
 - Six AI opponents in solo mode.
 - AI steering with target selection, obstacle probing, item collection, power-up use and stuck recovery.
 - Five clearly explained power-ups.
