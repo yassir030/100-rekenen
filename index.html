@@ -452,14 +452,47 @@ function buildRaceTrack(){
  const checkGeo=new THREE.BufferGeometry();checkGeo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));checkGeo.setAttribute("color",new THREE.Float32BufferAttribute(cols,3));checkGeo.setIndex(ids);checkGeo.computeVertexNormals();world.add(new THREE.Mesh(checkGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85})));
  buildRaceScenery();
 }
-function nearestRaceSample(p){let best=0,bestD=Infinity;for(let i=0;i<raceTrackSamples.length;i++){const q=raceTrackSamples[i],dx=p.x-q.x,dz=p.z-q.z,d=dx*dx+dz*dz;if(d<bestD){bestD=d;best=i;}}return best;}
+function nearestRaceSample(p){
+ const n=raceTrackSamples.length;if(!n)return 0;
+ let best=0,bestD=Infinity;
+ const hasProgress=Number.isInteger(p.raceLastIndex);
+ const start=hasProgress?p.raceLastIndex:0,span=hasProgress?56:n;
+ for(let k=hasProgress?-18:0;k<(hasProgress?span:n);k++){
+  const i=(start+k+n*2)%n,q=raceTrackSamples[i],dx=p.x-q.x,dz=p.z-q.z,d=dx*dx+dz*dz;
+  if(d<bestD){bestD=d;best=i;}
+ }
+ return best;
+}
 function placeRaceGrid(){
- Array.from(players.values()).forEach((p,i)=>{const row=Math.floor(i/2),side=i%2===0?-4.6:4.6,t=.006+row*.006,q=raceTrackCurve.getPointAt(t),v=raceTrackCurve.getTangentAt(t).normalize(),nx=-v.z,nz=v.x;
-  p.x=q.x+nx*side;p.z=q.z+nz*side;p.y=0;p.speed=0;p.vy=0;p.yaw=Math.atan2(v.x,v.z);p.hp=p.maxHp;p.alive=true;p.kills=0;p.deaths=0;p.raceLap=0;p.raceLastIndex=nearestRaceSample(p);p.raceProgress=p.raceLastIndex/raceTrackSamples.length;p.finished=false;p.ability=null;p.abilityCharges=0;
+ Array.from(players.values()).forEach((p,i)=>{const row=Math.floor(i/2),side=i%2===0?-4.2:4.2,t=.004+row*.012,q=raceTrackCurve.getPointAt(t),v=raceTrackCurve.getTangentAt(t).normalize(),nx=-v.z,nz=v.x;
+  p.raceLaneOffset=p.bot?([-5.2,-2.7,0,2.7,5.2][Math.max(0,Array.from(players.values()).filter(x=>x.bot).indexOf(p))%5]):0;
+  p.x=q.x+nx*side;p.z=q.z+nz*side;p.y=0;p.speed=0;p.vy=0;p.yaw=Math.atan2(v.x,v.z);p.hp=p.maxHp;p.alive=true;p.kills=0;p.deaths=0;p.raceLap=0;p.raceLastIndex=undefined;p.raceLastIndex=nearestRaceSample(p);p.raceProgress=p.raceLastIndex/raceTrackSamples.length;p.finished=false;p.ability=null;p.abilityCharges=0;
   const mesh=meshes.get(p.id);if(mesh){mesh.visible=true;mesh.position.set(p.x,0,p.z);mesh.rotation.y=p.yaw;}});
 }
-function raceAiUpdate(p,dt){if(!raceTrackSamples.length)return;const index=nearestRaceSample(p),look=13+(Math.min(10,Math.abs(p.speed))|0),target=raceTrackSamples[(index+look)%raceTrackSamples.length],desired=Math.atan2(target.x-p.x,target.z-p.z),diff=angleDelta(p.yaw,desired),car=CARS[p.car]||CARS.comet;
- p.steer=THREE.MathUtils.clamp(diff*1.8,-1,1);p.yaw+=THREE.MathUtils.clamp(diff,-car.steer*dt,car.steer*dt);const corner=THREE.MathUtils.clamp(1-Math.abs(diff)*.55,.48,1),targetSpeed=car.max*(.82+corner*.13);p.speed=THREE.MathUtils.clamp(p.speed+(targetSpeed-p.speed)*Math.min(1,dt*1.7),0,car.max*.96);p.x+=Math.sin(p.yaw)*p.speed*dt;p.z+=Math.cos(p.yaw)*p.speed*dt;collide(p,dt);kartCollisions(p,performance.now());}
+function raceAiUpdate(p,dt){
+ if(!raceTrackSamples.length)return;
+ const index=nearestRaceSample(p),n=raceTrackSamples.length,look=20+Math.min(12,Math.abs(p.speed)*.32),targetIndex=(index+look)%n,base=raceTrackSamples[targetIndex],offset=p.raceLaneOffset||0;
+ const tx=base.x+base.nx*offset,tz=base.z+base.nz*offset;
+ let desired=Math.atan2(tx-p.x,tz-p.z);
+ // Give nearby karts room: choose a small passing-side adjustment instead of driving into a pack.
+ let avoidX=0,avoidZ=0;
+ players.forEach(q=>{if(!q.alive||q.id===p.id)return;const dx=p.x-q.x,dz=p.z-q.z,d=Math.hypot(dx,dz);if(d>0.01&&d<7.5){const force=(7.5-d)/7.5;avoidX+=(dx/d)*force*5;avoidZ+=(dz/d)*force*5;}});
+ if(Math.hypot(avoidX,avoidZ)>0.15)desired=Math.atan2((tx-p.x)+avoidX,(tz-p.z)+avoidZ);
+ const diff=angleDelta(p.yaw,desired),car=CARS[p.car]||CARS.comet;
+ const steerLimit=car.steer*dt*(Math.abs(diff)>.85?1.25:1);
+ p.steer=THREE.MathUtils.clamp(diff*1.65,-1,1);
+ p.yaw+=THREE.MathUtils.clamp(diff,-steerLimit,steerLimit);
+ const upcoming=raceTrackSamples[(index+look+9)%n],nextHeading=Math.atan2(upcoming.x-base.x,upcoming.z-base.z);
+ const bend=Math.abs(angleDelta(Math.atan2(base.tx,base.tz),nextHeading));
+ const corner=THREE.MathUtils.clamp(1-bend*1.35,.48,1);
+ const targetSpeed=car.max*(.62+corner*.30)*(Math.abs(diff)>1.1?.72:1);
+ p.speed=THREE.MathUtils.clamp(p.speed+(targetSpeed-p.speed)*Math.min(1,dt*2.4),0,car.max*.9);
+ p.x+=Math.sin(p.yaw)*p.speed*dt;p.z+=Math.cos(p.yaw)*p.speed*dt;
+ // If contact or a bad turn pushes the kart off the circuit, guide it back to its lane.
+ const nearest=raceTrackSamples[index],dx=p.x-nearest.x,dz=p.z-nearest.z,lateral=dx*nearest.nx+dz*nearest.nz;
+ if(Math.abs(lateral)>10.2){p.speed*=.76;p.x-=nearest.nx*(lateral-Math.sign(lateral)*9.4)*.24;p.z-=nearest.nz*(lateral-Math.sign(lateral)*9.4)*.24;}
+ collide(p,dt);kartCollisions(p,performance.now());
+}
 function updateRaceProgress(p){if(!raceTrackSamples.length||p.finished)return;const index=nearestRaceSample(p),last=p.raceLastIndex??index,n=raceTrackSamples.length;if(last>n*.88&&index<n*.12){p.raceLap=(p.raceLap||0)+1;if(p.raceLap>=RACE_LAPS)p.finished=true;}p.raceLastIndex=index;p.raceProgress=index/n;if(p.id===localId&&p.raceLap>=RACE_LAPS)endMatch();}
 function beginRace(){
  resetNetwork();gameMode="race";localName=$("playerName").value.trim().slice(0,16)||"Racer";carId=$("menuScreen").querySelector(".carCard.selected")?.dataset.car||carId;buildRaceTrack();
@@ -683,6 +716,27 @@ function nearestEnemy(owner,range=80){
  players.forEach(p=>{if(!p.alive||p.id===owner.id)return;const d=Math.hypot(p.x-owner.x,p.z-owner.z);if(d<dist){dist=d;best=p;}});
  return best;
 }
+function botCrowdScore(p,heading){
+ let score=0;const car=CARS[p.car]||CARS.comet;
+ for(const step of [4,9,15]){
+  const x=p.x+Math.sin(heading)*step,z=p.z+Math.cos(heading)*step;
+  players.forEach(q=>{if(!q.alive||q.id===p.id)return;
+   const qx=q.x+Math.sin(q.yaw||0)*Math.max(0,q.speed||0)*.22;
+   const qz=q.z+Math.cos(q.yaw||0)*Math.max(0,q.speed||0)*.22;
+   const d=Math.hypot(x-qx,z-qz);
+   if(d<5.8)score+=(5.8-d)*(q.bot?2.8:1.65);
+  });
+ }
+ return score;
+}
+function botTargetPoint(p,target){
+ if(!target)return null;
+ const idNum=Math.max(0,Array.from(players.keys()).indexOf(p.id));
+ const phase=idNum*2.399;
+ const d=Math.hypot(target.x-p.x,target.z-p.z);
+ const radius=d<12?7.5:5.5;
+ return new THREE.Vector3(target.x+Math.cos(phase)*radius,0,target.z+Math.sin(phase)*radius);
+}
 function giveAbility(p){
  const types=Object.keys(ABILITIES),key=types[Math.floor(Math.random()*types.length)];
  p.ability=key;p.abilityCharges=ABILITIES[key].charges;
@@ -795,20 +849,20 @@ function angleDelta(from,to){
  let d=(to-from)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d< -Math.PI)d+=Math.PI*2;return d;
 }
 function botPathScore(p,heading){
- let score=0;const look=Math.max(5,Math.abs(p.speed)*.52+4);
- for(const step of [3,6,look]){
+ let score=0;const look=Math.max(7,Math.abs(p.speed)*.72+6);
+ for(const step of [3,7,look,look+7]){
   const x=p.x+Math.sin(heading)*step,z=p.z+Math.cos(heading)*step;
-  const edge=HALF-3;
-  if(Math.abs(x)>edge)score+=(Math.abs(x)-edge+2)*7;
-  if(Math.abs(z)>edge)score+=(Math.abs(z)-edge+2)*7;
+  const edge=HALF-5;
+  if(Math.abs(x)>edge)score+=(Math.abs(x)-edge+3)*12;
+  if(Math.abs(z)>edge)score+=(Math.abs(z)-edge+3)*12;
   for(const c of colliders){
    let d;
    if(c.shape==="box")d=Math.hypot(Math.max(0,Math.abs(x-c.x)-c.halfX),Math.max(0,Math.abs(z-c.z)-c.halfZ));
    else d=Math.hypot(x-c.x,z-c.z)-(c.r||3);
-   if(d<2.3)score+=(2.3-d)*5;
+   if(d<3.4)score+=(3.4-d)*8;
   }
  }
- return score;
+ return score+botCrowdScore(p,heading);
 }
 function aiUpdate(p,dt,now){
  if(!p.alive)return;
@@ -821,7 +875,7 @@ function aiUpdate(p,dt,now){
  }
  let dest;
  if(box&&boxDist>3.1)dest=new THREE.Vector3(box.x,0,box.z);
- else if(target)dest=new THREE.Vector3(target.x,0,target.z);
+ else if(target)dest=botTargetPoint(p,target);
  else {
   const phase=(now*.00018+(Number(String(p.id).replace(/D/g,""))||1)*1.7);
   dest=new THREE.Vector3(Math.sin(phase)*31,0,Math.cos(phase)*31);
@@ -830,7 +884,7 @@ function aiUpdate(p,dt,now){
  let bestHeading=p.yaw,bestScore=Infinity;
  for(const offset of [0,.28,-.28,.58,-.58,.95,-.95,1.35,-1.35,Math.PI]){
   const candidate=p.yaw+angleDelta(p.yaw,desired)+offset;
-  const score=Math.abs(angleDelta(candidate,desired))*2.2+botPathScore(p,candidate);
+  const score=Math.abs(angleDelta(candidate,desired))*1.8+botPathScore(p,candidate);
   if(score<bestScore){bestScore=score;bestHeading=candidate;}
  }
  const diff=angleDelta(p.yaw,bestHeading);p.steer=THREE.MathUtils.clamp(diff*1.5,-1,1);
@@ -859,7 +913,7 @@ function aiUpdate(p,dt,now){
   p.speed=THREE.MathUtils.clamp(p.speed-car.accel*1.4*dt,-car.max*.34,car.max);
   p.yaw+=p.aiEscapeSide*car.steer*dt*1.5;
  }else{
-  const desiredSpeed=boxNear?car.max*.48:wantsAttack?car.max*.82:car.max*.9;
+  const desiredSpeed=boxNear?car.max*.42:wantsAttack?car.max*.68:car.max*.82;
   const headingError=Math.abs(diff);
   const cornerFactor=THREE.MathUtils.clamp(1-headingError/1.7,.3,1);
   const targetSpeed=desiredSpeed*cornerFactor;
