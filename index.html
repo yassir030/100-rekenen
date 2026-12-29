@@ -32,6 +32,26 @@
 .mobileControls{position:fixed;z-index:9;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:none;align-items:flex-end;justify-content:space-between;pointer-events:none}.touchGroup{display:flex;gap:7px;pointer-events:auto}.touch{width:58px;height:58px;border-radius:17px;background:#07192bcc;border:1px solid #c6e7ff42;color:white;font-size:19px;font-weight:1000;touch-action:none;user-select:none;backdrop-filter:blur(9px)}.touch:active,.touch.active{background:#39cfcbbb;color:#06212b}.touch.ability{width:72px;height:72px;border-radius:50%;font-size:12px;color:#ffe6a1;border-color:#ffcf6577;background:#8e4a35cc}.touch.boost{color:#6df4d7}
 @media(pointer:coarse),(max-width:760px){.mobileControls{display:flex}.hud{top:63px;left:9px;gap:5px}.hudcard{min-width:63px;padding:6px 8px}.hudvalue{font-size:16px}.leaderboard{right:8px;top:63px;width:138px;padding:8px}.leader-row{font-size:9px;padding:4px 0}.leader-title{font-size:9px}.bottomHud{left:8px;bottom:90px;gap:6px}.hpPanel{min-width:130px;padding:8px}.weaponBox{min-width:145px;padding:7px 9px}.weaponIcon{font-size:25px}.weaponName{font-size:10px}.weaponHint{font-size:8px}.hero{display:block}.miniBadge{display:inline-block}.menu{max-height:95vh}.mapGrid,.carGrid{grid-template-columns:repeat(2,1fr)}.mapArt{height:72px}.carArt{height:66px}.menuBottom{grid-template-columns:1fr}.actions{grid-template-columns:1fr 1fr}}
 @media(max-width:390px){.brandtitle{font-size:11px}.brandsub{font-size:8px}.pill{font-size:9px;padding:7px 8px}.leaderboard{width:120px}.hudcard{min-width:57px}.bottomHud{bottom:83px}.weaponBox{min-width:130px}.hpPanel{min-width:115px}}
+/* Phone-first controls: thumb steering on the left, clear driving actions on the right. */
+html,body{overscroll-behavior:none;touch-action:none}
+#game{touch-action:none}
+.mobileControls{bottom:max(14px,env(safe-area-inset-bottom));left:14px;right:14px;align-items:center;gap:12px}
+.virtualStick{position:relative;width:clamp(104px,29vw,128px);height:clamp(104px,29vw,128px);flex:0 0 auto;border-radius:50%;touch-action:none;pointer-events:auto;display:grid;place-items:center}
+.stickRing{position:absolute;inset:0;border-radius:50%;border:2px solid #c6e7ff66;background:radial-gradient(circle,#143653b8 0%,#07192bcc 72%);box-shadow:0 8px 28px #0008,inset 0 0 22px #43d9d422;backdrop-filter:blur(8px)}
+.stickRing:before,.stickRing:after{content:"";position:absolute;background:#c6e7ff2b}
+.stickRing:before{left:50%;top:12%;bottom:12%;width:1px}
+.stickRing:after{top:50%;left:12%;right:12%;height:1px}
+.stickKnob{position:relative;z-index:1;width:54px;height:54px;border-radius:50%;border:2px solid #d8fbffad;background:linear-gradient(145deg,#47e5d6,#247ebc);box-shadow:0 5px 18px #0008;pointer-events:none}
+.virtualStick.active .stickKnob{filter:brightness(1.15)}
+.mobileActionGrid{display:grid;grid-template-columns:repeat(2,minmax(58px,70px));grid-template-rows:repeat(2,58px);gap:9px;pointer-events:auto}
+.touch{width:100%;height:100%;min-width:58px;min-height:58px;border-radius:19px;font-size:15px;box-shadow:0 7px 22px #0007}
+.touch.gas{background:linear-gradient(145deg,#38e3cae8,#147e8fe8);color:#06232b;font-size:16px}
+.touch.reverse{color:#d9e9ff;background:#1a3456e8}
+.touch.boost{background:linear-gradient(145deg,#286e9ce8,#173a68e8);color:#8df7ff;font-size:22px}
+.touch.ability{width:100%;height:100%;border-radius:19px;font-size:11px;background:linear-gradient(145deg,#a65a42ed,#683d4bed);color:#ffe6a1}
+.touch:active,.touch.active{transform:scale(.94);filter:brightness(1.22)}
+@media(max-width:390px){.mobileControls{left:10px;right:10px;gap:8px}.virtualStick{width:100px;height:100px}.stickKnob{width:48px;height:48px}.mobileActionGrid{grid-template-columns:repeat(2,58px);grid-template-rows:repeat(2,56px);gap:7px}.touch{min-width:56px;min-height:56px}.bottomHud{bottom:142px}.leaderboard{width:116px}.weaponBox{min-width:116px}}
+@media(orientation:landscape) and (max-height:500px){.mobileControls{bottom:max(7px,env(safe-area-inset-bottom))}.virtualStick{width:86px;height:86px}.stickKnob{width:42px;height:42px}.mobileActionGrid{grid-template-columns:repeat(2,56px);grid-template-rows:repeat(2,48px);gap:5px}.touch{min-height:48px}.bottomHud{bottom:110px}.hud{top:48px}.leaderboard{top:48px}}
 </style>
 </head>
 <body>
@@ -77,9 +97,14 @@
   <div class="fineprint">Originele browsergame met eigen 3D-karts en arena's; geen Smash Karts-code, modellen of merkmateriaal. Multiplayer gebruikt PeerJS/WebRTC en kan door netwerkregels worden geblokkeerd.</div>
  </main>
 </div>
-<div class="mobileControls" id="mobileControls">
- <div class="touchGroup"><button class="touch" data-key="left">◀</button><button class="touch" data-key="right">▶</button></div>
- <div class="touchGroup"><button class="touch boost" data-key="boost">⚡</button><button class="touch fire" data-key="ability">POWER</button><button class="touch" data-key="gas">▲</button></div>
+<div class="mobileControls" id="mobileControls" aria-label="Mobiele gamebesturing">
+ <div class="virtualStick" id="steerStick" aria-label="Sturen met linkerduim"><div class="stickRing"></div><div class="stickKnob" id="stickKnob"></div></div>
+ <div class="touchGroup mobileActionGrid">
+  <button class="touch gas" data-key="gas" aria-label="Gas geven">GO</button>
+  <button class="touch boost" data-key="boost" aria-label="Turbo">⚡</button>
+  <button class="touch reverse" data-key="reverse" aria-label="Achteruit">REV</button>
+  <button class="touch ability" data-key="ability" aria-label="Power-up gebruiken">POWER</button>
+ </div>
 </div>
 <div class="finish hidden" id="finish">
  <div class="eyebrow">BATTLE OVER</div><h2 id="finishTitle">🏆 WINNER!</h2><p id="finishText">Top van de arena.</p><div id="finalBoard" style="text-align:left;margin:12px 0"></div>
@@ -94,11 +119,12 @@ const canvas=$("game");
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x84bfe0);
 scene.fog=new THREE.Fog(0x84bfe0,70,145);
-const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,240);
+const isTouchDevice=matchMedia("(pointer: coarse)").matches || innerWidth<=760;
+const camera=new THREE.PerspectiveCamera(isTouchDevice?70:60,innerWidth/innerHeight,.1,240);
 camera.position.set(0,20,30);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});
+const renderer=new THREE.WebGLRenderer({canvas,antialias:!isTouchDevice,powerPreference:"high-performance"});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,isTouchDevice?1.15:1.7));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -106,6 +132,8 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.12;
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
 const visualPipeline=createVisualPipeline(renderer,scene,camera);
+// Keep the detailed desktop renderer, but avoid expensive multisampling and shadow maps on phones.
+if(isTouchDevice)renderer.shadowMap.enabled=false;
 const hemi=new THREE.HemisphereLight(0xe4f6ff,0x596477,2.1);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff5dc,2.3);sun.position.set(-32,50,24);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-60;sun.shadow.camera.right=60;sun.shadow.camera.top=60;sun.shadow.camera.bottom=-60;scene.add(sun);
 const fill=new THREE.DirectionalLight(0x56baff,.7);fill.position.set(30,18,-30);scene.add(fill);
@@ -135,7 +163,7 @@ const world=new THREE.Group();scene.add(world);
 let arenaId="ruins",carId="comet",arenaData=ARENAS[arenaId];
 const colliders=[],ramps=[],itemBoxes=[],slimePatches=[],particles=[];
 const players=new Map(),meshes=new Map(),healthSprites=new Map(),connections=new Map();
-const keys=new Set(),touch={left:false,right:false,gas:false,brake:false,ability:false,boost:false};
+const keys=new Set(),touch={left:false,right:false,gas:false,reverse:false,ability:false,boost:false};
 let gameRunning=false,localId="local",localName="Racer",timeLeft=180,lastTick=performance.now(),cameraShake=0,lastSync=0;
 let peer=null,role="solo",hostConnection=null,guestCount=0,netStartAt=0,roundEnded=false;
 const MAP_SIZE=84,HALF=MAP_SIZE/2;
@@ -738,7 +766,7 @@ function updateMovement(p,dt,now){
  const car=CARS[p.car]||CARS.comet;
  if(p.bot){aiUpdate(p,dt,now);return;}
  const forward=keys.has("KeyW")||keys.has("ArrowUp")||touch.gas;
- const reverse=keys.has("KeyS")||keys.has("ArrowDown");
+ const reverse=keys.has("KeyS")||keys.has("ArrowDown")||touch.reverse;
  const left=keys.has("KeyA")||keys.has("ArrowLeft")||touch.left;
  const right=keys.has("KeyD")||keys.has("ArrowRight")||touch.right;
  const boosting=keys.has("ShiftLeft")||keys.has("ShiftRight")||touch.boost||p.boostUntil>now;
@@ -916,11 +944,33 @@ window.addEventListener("keyup",e=>keys.delete(e.code));
 window.addEventListener("blur",()=>{keys.clear();Object.keys(touch).forEach(k=>touch[k]=false);});
 document.querySelectorAll("[data-key]").forEach(b=>{
  const k=b.dataset.key;
- const map={left:"left",right:"right",gas:"gas",ability:"ability",boost:"boost"};
- const down=e=>{e.preventDefault();touch[map[k]]=true;b.classList.add("active");};
- const up=e=>{e.preventDefault();touch[map[k]]=false;b.classList.remove("active");};
- b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);b.addEventListener("pointerleave",up);
+ const down=e=>{e.preventDefault();touch[k]=true;b.classList.add("active");if(b.setPointerCapture&&e.pointerId!==undefined)b.setPointerCapture(e.pointerId);};
+ const up=e=>{e.preventDefault();touch[k]=false;b.classList.remove("active");};
+ b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);b.addEventListener("lostpointercapture",up);
 });
+const steerStick=$("steerStick"),stickKnob=$("stickKnob");
+let steerPointer=null;
+function moveSteerStick(e){
+ const rect=steerStick.getBoundingClientRect();
+ const dx=e.clientX-(rect.left+rect.width/2);
+ const limit=rect.width*.31;
+ const value=THREE.MathUtils.clamp(dx/limit,-1,1);
+ stickKnob.style.transform="translateX("+value*limit+"px)";
+ touch.left=value<-.18;touch.right=value>.18;
+}
+function resetSteerStick(){
+ steerPointer=null;touch.left=false;touch.right=false;
+ stickKnob.style.transform="translateX(0px)";
+ steerStick.classList.remove("active");
+}
+steerStick.addEventListener("pointerdown",e=>{
+ e.preventDefault();steerPointer=e.pointerId;steerStick.setPointerCapture(e.pointerId);
+ steerStick.classList.add("active");moveSteerStick(e);
+});
+steerStick.addEventListener("pointermove",e=>{if(e.pointerId===steerPointer)moveSteerStick(e);});
+steerStick.addEventListener("pointerup",e=>{if(e.pointerId===steerPointer)resetSteerStick();});
+steerStick.addEventListener("pointercancel",resetSteerStick);
+steerStick.addEventListener("lostpointercapture",resetSteerStick);
 function animate(now){
  requestAnimationFrame(animate);const dt=Math.min(.04,Math.max(.001,(now-lastTick)/1000));lastTick=now;
  if(gameRunning){
@@ -938,7 +988,17 @@ function animate(now){
  visualPipeline.render();
 }
 requestAnimationFrame(animate);
-window.addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();visualPipeline.resize(innerWidth,innerHeight,Math.min(devicePixelRatio||1,1.5));});
+function resizeGame(){
+ const width=window.visualViewport?.width||innerWidth;
+ const height=window.visualViewport?.height||innerHeight;
+ camera.aspect=width/height;
+ camera.fov=isTouchDevice?70:60;
+ camera.updateProjectionMatrix();
+ visualPipeline.resize(width,height,Math.min(devicePixelRatio||1,isTouchDevice?1.15:1.5));
+}
+window.addEventListener("resize",resizeGame);
+window.visualViewport?.addEventListener("resize",resizeGame);
+window.addEventListener("orientationchange",()=>setTimeout(resizeGame,120));
 setNetwork("SOLO READY",true);updateAbilityHud();
 </script>
 </body>
