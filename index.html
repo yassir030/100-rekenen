@@ -33,9 +33,14 @@
 @media(pointer:coarse),(max-width:760px){.mobileControls{display:flex}.hud{top:63px;left:9px;gap:5px}.hudcard{min-width:63px;padding:6px 8px}.hudvalue{font-size:16px}.leaderboard{right:8px;top:63px;width:138px;padding:8px}.leader-row{font-size:9px;padding:4px 0}.leader-title{font-size:9px}.bottomHud{left:8px;bottom:90px;gap:6px}.hpPanel{min-width:130px;padding:8px}.weaponBox{min-width:145px;padding:7px 9px}.weaponIcon{font-size:25px}.weaponName{font-size:10px}.weaponHint{font-size:8px}.hero{display:block}.miniBadge{display:inline-block}.menu{max-height:95vh}.mapGrid,.carGrid{grid-template-columns:repeat(2,1fr)}.mapArt{height:72px}.carArt{height:66px}.menuBottom{grid-template-columns:1fr}.actions{grid-template-columns:1fr 1fr}}
 @media(max-width:390px){.brandtitle{font-size:11px}.brandsub{font-size:8px}.pill{font-size:9px;padding:7px 8px}.leaderboard{width:120px}.hudcard{min-width:57px}.bottomHud{bottom:83px}.weaponBox{min-width:130px}.hpPanel{min-width:115px}}
 /* Phone-first controls: thumb steering on the left, clear driving actions on the right. */
-html,body{overscroll-behavior:none;touch-action:none}
+html,body{overscroll-behavior-x:none}
+body.game-active{overflow:hidden;touch-action:none}
 #game{touch-action:none}
-.mobileControls{bottom:max(14px,env(safe-area-inset-bottom));left:14px;right:14px;align-items:center;gap:12px}
+.screen,.menu{touch-action:pan-y}
+.menu{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+button,input{touch-action:manipulation}
+.mobileControls{display:none;bottom:max(14px,env(safe-area-inset-bottom));left:14px;right:14px;align-items:center;gap:12px}
+body.game-active .mobileControls{display:flex}
 .virtualStick{position:relative;width:clamp(104px,29vw,128px);height:clamp(104px,29vw,128px);flex:0 0 auto;border-radius:50%;touch-action:none;pointer-events:auto;display:grid;place-items:center}
 .stickRing{position:absolute;inset:0;border-radius:50%;border:2px solid #c6e7ff66;background:radial-gradient(circle,#143653b8 0%,#07192bcc 72%);box-shadow:0 8px 28px #0008,inset 0 0 22px #43d9d422;backdrop-filter:blur(8px)}
 .stickRing:before,.stickRing:after{content:"";position:absolute;background:#c6e7ff2b}
@@ -163,7 +168,7 @@ const world=new THREE.Group();scene.add(world);
 let arenaId="ruins",carId="comet",arenaData=ARENAS[arenaId];
 const colliders=[],ramps=[],itemBoxes=[],slimePatches=[],particles=[];
 const players=new Map(),meshes=new Map(),healthSprites=new Map(),connections=new Map();
-const keys=new Set(),touch={left:false,right:false,gas:false,reverse:false,ability:false,boost:false};
+const keys=new Set(),touch={left:false,right:false,steer:0,gas:false,reverse:false,ability:false,boost:false};
 let gameRunning=false,localId="local",localName="Racer",timeLeft=180,lastTick=performance.now(),cameraShake=0,lastSync=0;
 let peer=null,role="solo",hostConnection=null,guestCount=0,netStartAt=0,roundEnded=false;
 const MAP_SIZE=84,HALF=MAP_SIZE/2;
@@ -773,7 +778,7 @@ function updateMovement(p,dt,now){
  if(forward)p.speed+=car.accel*dt;else p.speed-=7*dt;
  if(reverse)p.speed-=car.accel*1.25*dt;
  p.speed=THREE.MathUtils.clamp(p.speed,-8,boosting?car.max+8:car.max);
- const steer=(left?1:0)-(right?1:0);const grip=Math.min(1,Math.abs(p.speed)/6);p.steer=steer;
+ const digitalSteer=(left?1:0)-(right?1:0);const steer=touch.steer!==0?touch.steer:digitalSteer;const grip=Math.min(1,Math.abs(p.speed)/6);p.steer=steer;
  p.yaw+=steer*car.steer*grip*dt*(p.speed<0?-1:1);
  p.x+=Math.sin(p.yaw)*p.speed*dt;p.z+=Math.cos(p.yaw)*p.speed*dt;
  if(boosting)p.speed=Math.min(car.max+8,p.speed+8*dt);
@@ -811,7 +816,7 @@ function endMatch(){
  $("finishTitle").textContent=sorted[0]&&sorted[0].id===localId?"🏆 ARENA CHAMPION!":"BATTLE OVER";
  $("finishText").textContent="De arena is stil. Dit is de eindstand:";
  $("finalBoard").innerHTML=sorted.map((p,i)=>'<div class="leader-row '+(p.id===localId?"me":"")+'"><span class="leader-rank">'+(i+1)+'.</span><span class="leader-name">'+escapeHtml(p.name)+'</span><span class="leader-kills">'+p.kills+' KOs</span></div>').join("");
- $("finish").classList.remove("hidden");$("hud").classList.add("hidden");$("leaderboard").classList.add("hidden");$("bottomHud").classList.add("hidden");
+ document.body.classList.remove("game-active");$("finish").classList.remove("hidden");$("hud").classList.add("hidden");$("leaderboard").classList.add("hidden");$("bottomHud").classList.add("hidden");
  if(role==="host")sendAll({type:"end"});
 }
 function respawnPlayers(now){players.forEach(p=>{if(!p.alive&&p.respawnAt&&now>=p.respawnAt){randomSpawn(p);if(p.id===localId)updateAbilityHud();if(role==="host")sendAll({type:"respawn",id:p.id,x:p.x,z:p.z,yaw:p.yaw});}});}
@@ -847,7 +852,7 @@ function applySnapshot(data){
 function resetBattle(){
  slimePatches.forEach(o=>world.remove(o.mesh));slimePatches.length=0;
  players.forEach(p=>{p.kills=0;p.deaths=0;p.hp=p.maxHp;p.alive=true;p.ability=null;p.abilityCharges=0;p.shieldUntil=0;p.magnetUntil=0;randomSpawn(p);});
- timeLeft=180;roundEnded=false;gameRunning=true;netStartAt=performance.now()+2500;
+ timeLeft=180;roundEnded=false;gameRunning=true;document.body.classList.add("game-active");netStartAt=performance.now()+2500;
  $("finish").classList.add("hidden");$("menuScreen").classList.add("hidden");$("hud").classList.remove("hidden");$("leaderboard").classList.remove("hidden");$("bottomHud").classList.remove("hidden");
  $("countdown").textContent="3";$("networkPill").textContent=role==="solo"?"● BOT BATTLE":"● ONLINE BATTLE";updateLeaderboard();updateHUD();updateAbilityHud();
 }
@@ -938,10 +943,12 @@ $("startOnline").addEventListener("click",()=>{
  resetBattle();updateLeaderboard();
 });
 $("playAgain").addEventListener("click",()=>{if(role==="solo")beginSolo();else{if(role==="host"){sendAll({type:"start",arenaId,players:Array.from(players.values()).map(p=>({id:p.id,name:p.name,car:p.car}))});resetBattle();}else $("status").textContent="Vraag de host om een rematch te starten."; }});
-$("backMenu").addEventListener("click",()=>{gameRunning=false;$("finish").classList.add("hidden");$("menuScreen").classList.remove("hidden");$("hud").classList.add("hidden");$("leaderboard").classList.add("hidden");$("bottomHud").classList.add("hidden");resetNetwork();setNetwork("SOLO READY",true);});
+$("backMenu").addEventListener("click",()=>{gameRunning=false;document.body.classList.remove("game-active");$("finish").classList.add("hidden");$("menuScreen").classList.remove("hidden");$("hud").classList.add("hidden");$("leaderboard").classList.add("hidden");$("bottomHud").classList.add("hidden");resetNetwork();setNetwork("SOLO READY",true);});
 window.addEventListener("keydown",e=>{if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();keys.add(e.code);},{passive:false});
 window.addEventListener("keyup",e=>keys.delete(e.code));
-window.addEventListener("blur",()=>{keys.clear();Object.keys(touch).forEach(k=>touch[k]=false);});
+function clearAllInput(){keys.clear();Object.keys(touch).forEach(k=>touch[k]=false);touch.steer=0;document.querySelectorAll("[data-key]").forEach(b=>b.classList.remove("active"));if(typeof resetSteerStick==="function")resetSteerStick();}
+window.addEventListener("blur",clearAllInput);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)clearAllInput();});
 document.querySelectorAll("[data-key]").forEach(b=>{
  const k=b.dataset.key;
  const down=e=>{e.preventDefault();touch[k]=true;b.classList.add("active");if(b.setPointerCapture&&e.pointerId!==undefined)b.setPointerCapture(e.pointerId);};
@@ -956,10 +963,10 @@ function moveSteerStick(e){
  const limit=rect.width*.31;
  const value=THREE.MathUtils.clamp(dx/limit,-1,1);
  stickKnob.style.transform="translateX("+value*limit+"px)";
- touch.left=value<-.18;touch.right=value>.18;
+ const deadZone=.08;touch.steer=Math.abs(value)<deadZone?0:-Math.sign(value)*Math.pow((Math.abs(value)-deadZone)/(1-deadZone),.85);touch.left=touch.steer>.18;touch.right=touch.steer<-.18;
 }
 function resetSteerStick(){
- steerPointer=null;touch.left=false;touch.right=false;
+ steerPointer=null;touch.left=false;touch.right=false;touch.steer=0;
  stickKnob.style.transform="translateX(0px)";
  steerStick.classList.remove("active");
 }
