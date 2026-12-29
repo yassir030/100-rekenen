@@ -309,6 +309,7 @@ function createInstancedArenaDetails(){
 }
 
 function buildArena(id){
+ scene.fog.near=70;scene.fog.far=145;
  arenaId=ARENAS[id]?id:"ruins";arenaData=ARENAS[arenaId];
  clearGroup(world);colliders.length=0;ramps.length=0;itemBoxes.forEach(b=>world.remove(b.mesh));itemBoxes.length=0;
  scene.background.setHex(arenaData.sky);scene.fog.color.setHex(arenaData.fog);hemi.groundColor.setHex(arenaData.ground);
@@ -414,8 +415,8 @@ function buildRaceScenery(){
  const base=new THREE.Mesh(new THREE.BoxGeometry(42,8,13),mat(0x263746,.62,.22));base.position.set(0,4,0);pit.add(base);
  const roof=new THREE.Mesh(new THREE.BoxGeometry(45,1.3,16),mat(0x172633,.38,.42));roof.position.set(0,8.6,0);pit.add(roof);
  for(let i=0;i<8;i++){const win=new THREE.Mesh(new THREE.BoxGeometry(3.5,2.1,.12),new THREE.MeshStandardMaterial({color:0x80c9df,emissive:0x1c536d,emissiveIntensity:.35,metalness:.3,roughness:.18}));win.position.set(-17+i*4.85,5.2,6.58);pit.add(win);}
- for(let i=0;i<3;i++){const floor=new THREE.Mesh(new THREE.BoxGeometry(48,1.1,10),mat(i===0?0x687d87:0x435b69,.78,.2));floor.position.set(148,2+i*3.4,-8);world.add(floor);}
- for(let i=0;i<22;i++){const seat=new THREE.Mesh(new THREE.BoxGeometry(2.6,.45,5.5),mat(i%2?0x347b9c:0xc5d4d8,.6,.15));seat.position.set(132+(i%11)*3,4+Math.floor(i/11)*3.4,-7+Math.floor(i/11)*.9);world.add(seat);}
+ for(let i=0;i<3;i++){const floor=new THREE.Mesh(new THREE.BoxGeometry(48,1.1,10),mat(i===0?0x687d87:0x435b69,.78,.2));floor.position.set(178,2+i*3.4,-8);world.add(floor);}
+ for(let i=0;i<22;i++){const seat=new THREE.Mesh(new THREE.BoxGeometry(2.6,.45,5.5),mat(i%2?0x347b9c:0xc5d4d8,.6,.15));seat.position.set(162+(i%11)*3,4+Math.floor(i/11)*3.4,-7+Math.floor(i/11)*.9);world.add(seat);}
  for(let i=0;i<8;i++){const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(6+i%3*2,1),mat(0x69746c,.96));rock.position.set(-185+i*48,3,-170-(i%3)*15);rock.scale.y=1.5;world.add(rock);}
 }
 function buildRaceTrack(){
