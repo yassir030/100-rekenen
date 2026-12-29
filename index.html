@@ -223,6 +223,56 @@ function addDock(x,z,length=13,rotation=0){
  for(const xSide of [-1,1])for(const zSide of [-1,1]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,2.1,8),darkWood);post.position.set(xSide*1.35,-.45,zSide*(length/2-.6));dock.add(post);}
  return dock;
 }
+function createInstancedArenaDetails(){
+ // Hundreds of tiny, non-colliding environment details are batched into a few GPU draw calls.
+ const palettes={
+  ruins:[0x9c8b72,0xb4a080,0x766b5d,0xc0a782],
+  island:[0x2d945c,0x46ad72,0x8abf64,0xd7bd83],
+  neon:[0x43e9df,0x4d8cff,0xff55c7,0x8c75ff],
+  frost:[0xc9e8f4,0xf4fcff,0x8ec9e2,0x9beaff]
+ };
+ const theme=arenaId;
+ const seedBase={ruins:173,island:291,neon:411,frost:527}[theme]||173;
+ let seed=seedBase;
+ const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ let geometry,material,count=220;
+ if(theme==="ruins"){
+  geometry=new THREE.DodecahedronGeometry(.42,1);
+  material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.94,metalness:.02});
+ }else if(theme==="island"){
+  geometry=new THREE.SphereGeometry(.34,16,10);
+  material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.88,metalness:0});
+ }else if(theme==="neon"){
+  geometry=new THREE.BoxGeometry(.16,.75,.16,2,4,2);
+  material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.34,metalness:.48,emissive:0x152c48,emissiveIntensity:.32});
+ }else{
+  geometry=new THREE.IcosahedronGeometry(.34,1);
+  material=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.2,metalness:.08,clearcoat:.8});
+ }
+ const batch=new THREE.InstancedMesh(geometry,material,count);
+ batch.name="ProceduralArenaInstances";
+ batch.castShadow=false;batch.receiveShadow=true;
+ const dummy=new THREE.Object3D();
+ const colors=palettes[theme]||palettes.ruins;
+ for(let i=0;i<count;i++){
+  const angle=random()*Math.PI*2;
+  const radius=24+random()*16;
+  const x=Math.cos(angle)*radius;
+  const z=Math.sin(angle)*radius;
+  const scale=.55+random()*1.15;
+  dummy.position.set(x,theme==="neon"?.38*scale:.12*scale,z);
+  dummy.rotation.set(random()*.3,random()*Math.PI*2,random()*.3);
+  dummy.scale.set(scale,scale*(.55+random()*.8),scale);
+  dummy.updateMatrix();
+  batch.setMatrixAt(i,dummy.matrix);
+  batch.setColorAt(i,new THREE.Color(colors[Math.floor(random()*colors.length)]));
+ }
+ batch.instanceMatrix.needsUpdate=true;
+ if(batch.instanceColor)batch.instanceColor.needsUpdate=true;
+ batch.computeBoundingSphere();
+ world.add(batch);
+}
+
 function buildArena(id){
  arenaId=ARENAS[id]?id:"ruins";arenaData=ARENAS[arenaId];
  clearGroup(world);colliders.length=0;ramps.length=0;itemBoxes.forEach(b=>world.remove(b.mesh));itemBoxes.length=0;
@@ -280,6 +330,8 @@ function buildArena(id){
   for(const [x,z] of [[-11,-15],[11,15],[-31,12],[31,-12]])addRamp(world,x,z,.2,0xe8fbff);
   for(const [x,z] of [[-29,-29],[29,-29],[-29,29],[29,29]]){const mound=new THREE.Mesh(new THREE.SphereGeometry(3.2,14,10),mat(0xe9f7fc,.95));mound.scale.y=.55;mound.position.set(x,1,z);world.add(mound);colliders.push({x,z,r:2.4,shape:"circle"});}
  }
+ // Procedurally instanced scenery adds surface detail without hundreds of separate draw calls.
+ createInstancedArenaDetails();
  // Distinctly placed supply crates: routes differ between arenas.
  makeItemBoxes();
 }
@@ -327,12 +379,12 @@ function createKart(carKey,colorOverride){
  shell.quadraticCurveTo(width*.52,1.08,width*.54,.76);
  shell.quadraticCurveTo(width*.59,.56,width*.47,.49);
  shell.quadraticCurveTo(0,.39,-width*.47,.49);
- const bodyGeo=new THREE.ExtrudeGeometry(shell,{depth:length,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.095,bevelThickness:.075});
+ const bodyGeo=new THREE.ExtrudeGeometry(shell,{depth:length,bevelEnabled:true,bevelSegments:8,steps:2,bevelSize:.095,bevelThickness:.075});
  bodyGeo.translate(0,0,-length/2);
  add(bodyGeo,paint,0,0,0);
  // Rounded front nose and rear engine cover create a smooth silhouette in motion.
- add(new THREE.SphereGeometry(1,24,16),paint,0,.78,length*.34,0,0,0).scale.set(width*.43,.27,.54);
- add(new THREE.SphereGeometry(1,20,14),dark,0,.78,-length*.37,0,0,0).scale.set(width*.38,.24,.39);
+ add(new THREE.SphereGeometry(1,40,24),paint,0,.78,length*.34,0,0,0).scale.set(width*.43,.27,.54);
+ add(new THREE.SphereGeometry(1,32,20),dark,0,.78,-length*.37,0,0,0).scale.set(width*.38,.24,.39);
  // Front splitter, rear diffuser and sculpted side skirts.
  add(new THREE.BoxGeometry(width*1.02,.16,.34),dark,0,.48,length*.48);
  add(new THREE.BoxGeometry(width*.88,.18,.38),dark,0,.43,-length*.48);

@@ -9,6 +9,8 @@ An original browser-based 3D kart arena built with Three.js. Choose a vehicle, e
 - Four arenas with different obstacle layouts and visual environments.
 - Four unique kart builds with sculpted bodywork, cockpit, driver, tyres, rims, lights, decals, bumpers and model-specific parts.
 - Detailed source-derived tyre and alloy wheel geometry with shaped sidewalls, tread grooves, rim faces and spokes.
+- Higher-resolution sculpted kart bodywork with smoother bevels and refined curved panels.
+- Procedurally instanced arena dressing: hundreds of theme-matched details batched into a small number of draw calls.
 - Six AI opponents in solo mode.
 - AI steering with target selection, obstacle probing, item collection, power-up use and stuck recovery.
 - Five clearly explained power-ups.
@@ -90,7 +92,8 @@ GitHub Pages source must be set to **Settings → Pages → Build and deployment
 
 - Static `index.html`; no build step or backend required.
 - Three.js via jsDelivr, with a separate rendering module in `src/rendering.js`.
-- PBR-style arena micro-normal and roughness maps, image-based environment lighting, ACES tone mapping, restrained bloom and custom metallic-flake automotive paint.
+- PBR materials for automotive paint, rubber, alloy, glass, ice, water and arena surfaces, with micro-normal and roughness maps plus image-based environment lighting.
+- Cinematic post-processing with ACES tone mapping, restrained bloom and a custom color-grading pass for richer neon color, cooler shadows and warm highlights.
 - Separate visual UI stylesheet in `src/visual.css`.
 - PeerJS via unpkg for online rooms.
 - Procedural 3D geometry, materials and textures for karts, arenas, collectibles and effects.

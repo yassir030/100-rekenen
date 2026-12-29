@@ -4,6 +4,7 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 
 /**
  * Visual pipeline: image-based lighting, cinematic tone mapping and restrained bloom.
@@ -33,6 +34,37 @@ export function createVisualPipeline(renderer, scene, camera) {
     0.86
   );
   composer.addPass(bloom);
+  // A restrained cinematic grade: richer neon saturation, cooler shadows and warm highlights.
+  const colorGrade = new ShaderPass({
+    uniforms: {
+      tDiffuse: { value: null },
+      saturation: { value: 1.12 },
+      contrast: { value: 1.055 }
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D tDiffuse;
+      uniform float saturation;
+      uniform float contrast;
+      varying vec2 vUv;
+      void main() {
+        vec3 color = texture2D(tDiffuse, vUv).rgb;
+        float luminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
+        color = mix(vec3(luminance), color, saturation);
+        color = (color - 0.5) * contrast + 0.5;
+        vec3 coolShadow = vec3(0.008, 0.014, 0.026) * (1.0 - smoothstep(0.0, 0.72, luminance));
+        vec3 warmHighlight = vec3(0.018, 0.008, 0.0) * smoothstep(0.58, 1.0, luminance);
+        gl_FragColor = vec4(max(color + coolShadow + warmHighlight, 0.0), 1.0);
+      }
+    `
+  });
+  composer.addPass(colorGrade);
   composer.addPass(new OutputPass());
 
   return {
