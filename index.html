@@ -448,7 +448,7 @@ function buildRaceTrack(){
  const sign=new THREE.Mesh(new THREE.BoxGeometry(13,2.3,.38),new THREE.MeshStandardMaterial({color:0x152b3a,emissive:0x0b2638,emissiveIntensity:.7}));sign.position.set(start.x,10.7,start.z);sign.rotation.y=Math.atan2(st.x,st.z);world.add(sign);
  for(let i=0;i<5;i++){const lamp=new THREE.Mesh(new THREE.SphereGeometry(.38,12,8),new THREE.MeshStandardMaterial({color:i<3?0xff3e48:0x36e7a3,emissive:i<3?0xff1725:0x0a9e6a,emissiveIntensity:1.6}));lamp.position.set(start.x-4+i*2,10.7,start.z-.4);world.add(lamp);}
  const pos=[],cols=[],ids=[];
- for(let i=0;i<20;i++){const x0=-14+i*1.4,x1=x0+1.4;for(let row=0;row<2;row++){const base=pos.length/3,c=new THREE.Color((i+row)%2?0x161c21:0xf4f2e8);for(const [xx,zz] of [[x0,row*1.25-1.25],[x1,row*1.25-1.25],[x0,(row+1)*1.25-1.25],[x1,(row+1)*1.25-1.25]]){pos.push(start.x+snx*xx+st.x*zz,.07,start.z+snz*xx+st.z*zz);cols.push(c.r,c.g,c.b);}ids.push(base,base+2,base+1,base+1,base+2,base+3);}}
+ for(let i=0;i<20;i++){const x0=-14+i*1.4,x1=x0+1.4;for(let row=0;row<2;row++){const base=pos.length/3,c=new THREE.Color((i+row)%2?0x161c21:0xf4f2e8);for(const [xx,zz] of [[x0,row*1.25-1.25],[x1,row*1.25-1.25],[x0,(row+1)*1.25-1.25],[x1,(row+1)*1.25-1.25]]){pos.push(start.x+snx*xx+st.x*zz,.07,start.z+snz*xx+st.z*zz);cols.push(c.r,c.g,c.b);}ids.push(base,base+1,base+2,base+1,base+3,base+2);}}
  const checkGeo=new THREE.BufferGeometry();checkGeo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));checkGeo.setAttribute("color",new THREE.Float32BufferAttribute(cols,3));checkGeo.setIndex(ids);checkGeo.computeVertexNormals();world.add(new THREE.Mesh(checkGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85})));
  buildRaceScenery();
 }
