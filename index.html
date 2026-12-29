@@ -375,7 +375,7 @@ function makeRaceRibbon(curve,width,segments,offset=0,y=.015){
  const positions=[],uvs=[],indices=[],length=curve.getLength();
  for(let i=0;i<=segments;i++){const t=i/segments,p=curve.getPointAt(t),v=curve.getTangentAt(t).normalize(),nx=-v.z,nz=v.x,cx=p.x+nx*offset,cz=p.z+nz*offset;
   positions.push(cx-nx*width/2,y,cz-nz*width/2,cx+nx*width/2,y,cz+nz*width/2);const u=t*length/26;uvs.push(u,0,u,1);
-  if(i<segments){const a=i*2,b=a+1,c=a+2,d=a+3;indices.push(a,c,b,b,c,d);}}
+  if(i<segments){const a=i*2,b=a+1,c=a+2,d=a+3;indices.push(a,b,c,b,d,c);}}
  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));g.setIndex(indices);g.computeVertexNormals();return g;
 }
 function makeRaceAsphaltTexture(){
@@ -468,7 +468,7 @@ function resetRace(){
  slimePatches.forEach(o=>world.remove(o.mesh));slimePatches.length=0;placeRaceGrid();raceElapsed=0;roundEnded=false;gameRunning=true;document.body.classList.add("game-active");netStartAt=performance.now()+3500;
  $("finish").classList.add("hidden");$("menuScreen").classList.add("hidden");$("hud").classList.remove("hidden");$("leaderboard").classList.remove("hidden");$("bottomHud").classList.add("hidden");
  $("hud").querySelectorAll(".hudlabel")[1].textContent="RONDE";$("hud").querySelectorAll(".hudlabel")[2].textContent="RACERS";$("leaderboard").querySelector(".leader-title").textContent="🏁 RACE POSITIONS";
- $("countdown").textContent="3";$("networkPill").textContent="● GRAND PRIX";$("networkPill").style.color="#ffe0a0";updateLeaderboard();updateHUD();
+ $("countdown").textContent="3";document.querySelector(".brandsub").textContent="GRAND PRIX RACING";$("networkPill").textContent="● GRAND PRIX";$("networkPill").style.color="#ffe0a0";updateLeaderboard();updateHUD();
 }
 
 function makeQuestionTexture(){
@@ -954,7 +954,7 @@ function applySnapshot(data){
  if(typeof data.timeLeft==="number")timeLeft=data.timeLeft;updateLeaderboard();
 }
 function resetBattle(){
- gameMode="battle";$("hud").querySelectorAll(".hudlabel")[1].textContent="Tags";$("hud").querySelectorAll(".hudlabel")[2].textContent="Spelers";$("leaderboard").querySelector(".leader-title").textContent="🏆 ARENA LEADERBOARD";
+ gameMode="battle";document.querySelector(".brandsub").textContent="FREE-FOR-ALL BATTLE";$("hud").querySelectorAll(".hudlabel")[1].textContent="Tags";$("hud").querySelectorAll(".hudlabel")[2].textContent="Spelers";$("leaderboard").querySelector(".leader-title").textContent="🏆 ARENA LEADERBOARD";
  slimePatches.forEach(o=>world.remove(o.mesh));slimePatches.length=0;
  players.forEach(p=>{p.kills=0;p.deaths=0;p.hp=p.maxHp;p.alive=true;p.ability=null;p.abilityCharges=0;p.shieldUntil=0;p.magnetUntil=0;randomSpawn(p);});
  timeLeft=180;roundEnded=false;gameRunning=true;document.body.classList.add("game-active");netStartAt=performance.now()+2500;
